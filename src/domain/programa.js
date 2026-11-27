@@ -69,6 +69,10 @@
     if(['em andamento','concluída','não aplicável'].indexOf(v.status)<0) fail('Situação inválida.');
     var e={kind:'activity',code:t.code,status:v.status,owner:string(v.owner,'responsável',100),due:isoDate(v.due),
       note:typeof v.note==='string'?v.note.trim():'',ref:typeof v.ref==='string'?v.ref.trim():'',values:[]};
+    if (v.start !== undefined && v.start !== '') {
+      e.start = isoDate(v.start);
+      if (e.start > e.due) fail('O início planejado deve ser anterior ou igual ao prazo.');
+    }
     if(e.note.length>1200 || e.ref.length>400) fail('Referência ou observação muito longa.');
     if(e.status==='não aplicável') {string(e.note,'justificativa');return e;}
     if(!Array.isArray(v.values)||v.values.length!==t.fields.length) fail('Estrutura de campos incompatível.');

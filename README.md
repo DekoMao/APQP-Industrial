@@ -47,3 +47,7 @@ O build gera arquivos estáticos em dist. A automação .github/workflows/testes
 Em **Gates**, consulte as pendências antes de dar o parecer. Abra o dossiê para ver responsáveis, prazos e referências e imprimir o relatório. Em **Histórico**, cada decisão abre a fotografia das entregas naquela revisão.
 
 [Benchmarking, fontes e evidências de execução](docs/05-benchmarking.md) · [Abrir a versão web privada](https://apqp-industrial-deko.rednote512.chatgpt.site)
+
+## Cronograma por peça
+
+Abra **Cronograma** na navegação ou **Abrir cronograma da peça** no painel. Alterne entre Gantt, Tabela e Cartões com os mesmos filtros. Abra uma atividade pelo código e título e registre o início planejado e o prazo. O Gantt mostra uma barra entre as datas ou um marco quando apenas o prazo está disponível. A ficha de demonstração permite criar uma cópia editável da própria atividade.
