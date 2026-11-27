@@ -1,2 +1,49 @@
-# APQP-Industrial
-Gestão do APQP por peça e revisão, com formulários para 52 atividades, evidências e gates. Aplicação local e web com SDD e artigo técnico.
+# APQP Industrial
+
+Aplicação para acompanhar as 52 atividades das cinco fases do APQP por cliente, peça e revisão de desenho. Cada ficha registra responsável, prazo, dados técnicos e evidência. Os gates B-0 a B-5 conservam o parecer e a revisão examinada.
+
+![Painel de um programa simulado de suporte de sensor](assets/painel.jpg)
+
+## Abrir localmente
+
+Com Node.js 22.13+ instalado, execute `npm start` na raiz e abra http://127.0.0.1:8080. O modo padrão usa SQLite local. Escolha **Usar este exemplo** para experimentar o programa do suporte de sensor ou **Novo projeto** para começar em branco. A rota /lite oferece consulta leve sem JavaScript.
+
+## Índice do projeto
+
+1. [SDD, arquitetura e critérios de aceite](docs/01-sdd.md)
+2. [Artigo • Como projetar um sistema APQP que sobreviva à troca de tecnologia](docs/02-artigo.md)
+3. [Matriz das 52 ferramentas e seus campos](docs/03-matriz-apqp.md)
+4. [API e intercâmbio JSON v1](docs/04-api.md)
+5. [Instalação local, implantação web e migração](docs/guia-instalacao.md)
+6. [Anotações de engenharia](docs/anotacoes.md)
+7. [Regras de contribuição](CONTRIBUTING.md) e [licença MIT](LICENSE)
+
+## Modos de operação
+
+| Modo | Dados | Uso |
+|---|---|---|
+| Site estático | IndexedDB por origem e navegador | Estudo, demonstração e operação individual |
+| Servidor Node local | SQLite em disco | Posto de engenharia, operação sem conexão externa |
+| Serviço HTTP com autenticação | SQLite ou PostgreSQL | Equipe em um espaço de trabalho compartilhado, por proxy HTTPS |
+
+## Ferramentas desenvolvidas
+
+A matriz cobre as 33 atividades que não dispunham de arquivo próprio na pasta de evidências. Exemplos incluem voz do cliente, lista preliminar de materiais, saldo de capacidade, revisão de desenhos, corrida significativa, estudo preliminar de desempenho do processo, avaliação de embalagem e reaplicação de lições aprendidas.
+
+As fichas de estudos especializados guardam resultados e referência da evidência controlada pela organização. A licença cobre a implementação e os textos autorais. O acervo de treinamento e os manuais de terceiros permanecem nas fontes privadas do projeto.
+
+## Desenvolvimento
+
+```sh
+npm test
+npm run build
+npm start
+```
+
+O build gera arquivos estáticos em dist. A automação .github/workflows/testes.yml contempla Node 22/24 em Linux e Windows e o contrato SQL com PostgreSQL 16. A estrutura src/domain contém regras compartilhadas, src/components e src/styles formam a interface, server contém transporte e persistência e tests verifica os comportamentos do SDD.
+
+## Revisão 1.1 • Dossiê de gate
+
+Em **Gates**, consulte as pendências antes de dar o parecer. Abra o dossiê para ver responsáveis, prazos e referências e imprimir o relatório. Em **Histórico**, cada decisão abre a fotografia das entregas naquela revisão.
+
+[Benchmarking, fontes e evidências de execução](docs/05-benchmarking.md) · [Abrir a versão web privada](https://apqp-industrial-deko.rednote512.chatgpt.site)

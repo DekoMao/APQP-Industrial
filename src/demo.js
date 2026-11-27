@@ -1,0 +1,17 @@
+/* Programa fictício, restrito à demonstração até o usuário criar uma cópia. */
+function exemploAPQP(){
+  var d=ProgramaAPQP, stamp='2026-11-01T12:00:00.000Z';
+  var p=d.project('00000000000000000000000000000001',{name:'Suporte do sensor de rotação',customer:'Cliente demonstrativo',part:'SUP-042',drawing:'C',lead:'Equipe de industrialização'},stamp);
+  function add(code,values,ref,status){
+    d.append(p,{kind:'activity',code:code,owner:'Engenharia',status:status||'concluída',due:'2026-11-30',values:values,ref:ref,note:''},'Equipe de industrialização',stamp);
+  }
+  d.append(p,{kind:'gate',gate:0,decision:'aprovado',note:'Conceito e recursos revistos pela equipe do programa simulado.',ref:'ATA-DEMO-01 Rev. A'},'Coordenação',stamp);
+  add('1.1',['Fixar o sensor sem deslocamento','Reunião técnica com o cliente','Posição do furo conforme desenho SUP-042 C'],'VOC-01 Rev. A');
+  add('1.7',['Controlar a posição do furo','Desvio de posição em mm','Conforme desenho C','Relatório dimensional'],'ENG-04 Rev. C');
+  add('1.13',['Célula de usinagem','420','450'],'CAP-01 Rev. A');
+  add('2.6',['SUP-042','C','Posição do furo do sensor','Parecer de engenharia'],'DES-042 Rev. C');
+  add('2.11',['CE-01','Ajuste funcional do sensor','Conforme desenho C','OP-20 Furação'],'CE-01 Rev. B');
+  add('3.3',['OP-20','Furação em dispositivo','Suporte usinado','Inspeção dimensional'],'FLX-01 Rev. A');
+  add('3.5',['OP-20','Furo deslocado e perda de alinhamento','Folga no dispositivo','Verificar referência antes do lote'],'PFMEA-02 Minuta','em andamento');
+  return p;
+}

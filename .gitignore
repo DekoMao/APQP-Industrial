@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+data/
+*.sqlite*
+coverage/
+*.rar
+*.xls
+*.xlsx
+*.pdf
+.DS_Store

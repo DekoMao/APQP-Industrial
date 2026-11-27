@@ -1,0 +1,6 @@
+{
+  "name": "apqp-industrial", "version": "1.1.0", "private": true,
+  "description": "Planejamento da qualidade com registros portáveis e evidência por revisão",
+  "license": "MIT", "engines": {"node": ">=22.13.0"},
+  "scripts": {"start":"node server/http.js","build":"node scripts/build.js","test":"node --test tests/*.test.js"}
+}

@@ -1,0 +1,966 @@
+[
+  [
+    "1.1",
+    [
+      "Necessidade relatada",
+      "text"
+    ],
+    [
+      "Origem e contexto",
+      "text"
+    ],
+    [
+      "Requisito mensurável",
+      "text"
+    ]
+  ],
+  [
+    "1.2",
+    [
+      "Segmento e demanda",
+      "text"
+    ],
+    [
+      "Volume previsto",
+      "text"
+    ],
+    [
+      "Premissa comercial",
+      "text"
+    ]
+  ],
+  [
+    "1.3",
+    [
+      "Referência comparada",
+      "text"
+    ],
+    [
+      "Indicador comparável",
+      "text"
+    ],
+    [
+      "Desempenho atual",
+      "number"
+    ],
+    [
+      "Desempenho de referência",
+      "number"
+    ]
+  ],
+  [
+    "1.4",
+    [
+      "Hipótese de projeto",
+      "text"
+    ],
+    [
+      "Impacto se incorreta",
+      "text"
+    ],
+    [
+      "Método de confirmação",
+      "text"
+    ]
+  ],
+  [
+    "1.5",
+    [
+      "Perfil de uso",
+      "text"
+    ],
+    [
+      "Modo de degradação",
+      "text"
+    ],
+    [
+      "Plano de ensaio",
+      "text"
+    ],
+    [
+      "Critério de confiabilidade",
+      "text"
+    ]
+  ],
+  [
+    "1.6",
+    [
+      "Documento do cliente",
+      "text"
+    ],
+    [
+      "Revisão recebida",
+      "text"
+    ],
+    [
+      "Requisito aplicável",
+      "text"
+    ],
+    [
+      "Tratamento",
+      "text"
+    ]
+  ],
+  [
+    "1.7",
+    [
+      "Objetivo de engenharia",
+      "text"
+    ],
+    [
+      "Indicador e unidade",
+      "text"
+    ],
+    [
+      "Meta",
+      "text"
+    ],
+    [
+      "Critério de verificação",
+      "text"
+    ]
+  ],
+  [
+    "1.8",
+    [
+      "Indicador de qualidade",
+      "text"
+    ],
+    [
+      "Unidade",
+      "text"
+    ],
+    [
+      "Linha de base",
+      "number"
+    ],
+    [
+      "Meta",
+      "number"
+    ]
+  ],
+  [
+    "1.9",
+    [
+      "Código do componente",
+      "text"
+    ],
+    [
+      "Descrição do componente",
+      "text"
+    ],
+    [
+      "Quantidade por conjunto",
+      "positive"
+    ],
+    [
+      "Origem prevista",
+      "text"
+    ]
+  ],
+  [
+    "1.10",
+    [
+      "Número da operação",
+      "text"
+    ],
+    [
+      "Entrada",
+      "text"
+    ],
+    [
+      "Operação preliminar",
+      "text"
+    ],
+    [
+      "Saída",
+      "text"
+    ]
+  ],
+  [
+    "1.11",
+    [
+      "Característica preliminar",
+      "text"
+    ],
+    [
+      "Justificativa da seleção",
+      "text"
+    ],
+    [
+      "Função afetada",
+      "text"
+    ],
+    [
+      "Classificação proposta",
+      "text"
+    ]
+  ],
+  [
+    "1.12",
+    [
+      "Risco para o cliente",
+      "text"
+    ],
+    [
+      "Medida de garantia",
+      "text"
+    ],
+    [
+      "Teste previsto",
+      "text"
+    ],
+    [
+      "Critério de aceite",
+      "text"
+    ]
+  ],
+  [
+    "1.13",
+    [
+      "Recurso ou linha",
+      "text"
+    ],
+    [
+      "Unidades requeridas por turno",
+      "positive"
+    ],
+    [
+      "Unidades disponíveis por turno",
+      "positive"
+    ]
+  ],
+  [
+    "1.14",
+    [
+      "Recurso solicitado",
+      "text"
+    ],
+    [
+      "Decisão da liderança",
+      "text"
+    ],
+    [
+      "Compromisso assumido",
+      "text"
+    ]
+  ],
+  [
+    "1.15",
+    [
+      "Mudança proposta",
+      "text"
+    ],
+    [
+      "Motivo",
+      "text"
+    ],
+    [
+      "Documentos impactados",
+      "text"
+    ],
+    [
+      "Autorização e vigência",
+      "text"
+    ]
+  ],
+  [
+    "1.16",
+    [
+      "Indicador do programa",
+      "text"
+    ],
+    [
+      "Unidade",
+      "text"
+    ],
+    [
+      "Valor atual",
+      "number"
+    ],
+    [
+      "Meta",
+      "number"
+    ]
+  ],
+  [
+    "1.17",
+    [
+      "Evento de risco",
+      "text"
+    ],
+    [
+      "Consequência",
+      "text"
+    ],
+    [
+      "Medida de mitigação",
+      "text"
+    ],
+    [
+      "Critério de eficácia",
+      "text"
+    ]
+  ],
+  [
+    "2.1",
+    [
+      "Função do produto",
+      "text"
+    ],
+    [
+      "Modo e efeito da falha",
+      "text"
+    ],
+    [
+      "Causa",
+      "text"
+    ],
+    [
+      "Controles e prioridade de ação",
+      "text"
+    ]
+  ],
+  [
+    "2.2",
+    [
+      "Operação de montagem ou serviço",
+      "text"
+    ],
+    [
+      "Restrição identificada",
+      "text"
+    ],
+    [
+      "Alternativa avaliada",
+      "text"
+    ],
+    [
+      "Decisão técnica",
+      "text"
+    ]
+  ],
+  [
+    "2.3",
+    [
+      "Requisito de projeto",
+      "text"
+    ],
+    [
+      "Método de verificação",
+      "text"
+    ],
+    [
+      "Critério de aceite",
+      "text"
+    ],
+    [
+      "Resultado obtido",
+      "text"
+    ]
+  ],
+  [
+    "2.4",
+    [
+      "Escopo da revisão",
+      "text"
+    ],
+    [
+      "Participantes",
+      "text"
+    ],
+    [
+      "Decisão de engenharia",
+      "text"
+    ],
+    [
+      "Ações pendentes",
+      "text"
+    ]
+  ],
+  [
+    "2.5",
+    [
+      "Operação do protótipo",
+      "text"
+    ],
+    [
+      "Característica e tolerância",
+      "text"
+    ],
+    [
+      "Método e amostragem",
+      "text"
+    ],
+    [
+      "Plano de reação",
+      "text"
+    ]
+  ],
+  [
+    "2.6",
+    [
+      "Número do desenho",
+      "text"
+    ],
+    [
+      "Revisão do desenho",
+      "text"
+    ],
+    [
+      "Característica afetada",
+      "text"
+    ],
+    [
+      "Aprovação técnica",
+      "text"
+    ]
+  ],
+  [
+    "2.7",
+    [
+      "Código da especificação",
+      "text"
+    ],
+    [
+      "Parâmetro e unidade",
+      "text"
+    ],
+    [
+      "Limite aplicável",
+      "text"
+    ],
+    [
+      "Método de verificação",
+      "text"
+    ]
+  ],
+  [
+    "2.8",
+    [
+      "Material e classe",
+      "text"
+    ],
+    [
+      "Propriedade requerida",
+      "text"
+    ],
+    [
+      "Critério de ensaio",
+      "text"
+    ],
+    [
+      "Certificado aplicável",
+      "text"
+    ]
+  ],
+  [
+    "2.9",
+    [
+      "Documento e revisão anterior",
+      "text"
+    ],
+    [
+      "Nova revisão",
+      "text"
+    ],
+    [
+      "Descrição da alteração",
+      "text"
+    ],
+    [
+      "Impacto e vigência",
+      "text"
+    ]
+  ],
+  [
+    "2.10",
+    [
+      "Equipamento ou ferramental",
+      "text"
+    ],
+    [
+      "Capacidade requerida",
+      "text"
+    ],
+    [
+      "Critério de qualificação",
+      "text"
+    ],
+    [
+      "Resultado",
+      "text"
+    ]
+  ],
+  [
+    "2.11",
+    [
+      "Identificador da característica",
+      "text"
+    ],
+    [
+      "Classe e justificativa",
+      "text"
+    ],
+    [
+      "Tolerância",
+      "text"
+    ],
+    [
+      "Operação vinculada",
+      "text"
+    ]
+  ],
+  [
+    "2.12",
+    [
+      "Característica medida",
+      "text"
+    ],
+    [
+      "Faixa e resolução",
+      "text"
+    ],
+    [
+      "Método de medição",
+      "text"
+    ],
+    [
+      "Requisito de qualificação",
+      "text"
+    ]
+  ],
+  [
+    "2.13",
+    [
+      "Requisito analisado",
+      "text"
+    ],
+    [
+      "Condição de viabilidade",
+      "text"
+    ],
+    [
+      "Parecer da equipe",
+      "text"
+    ],
+    [
+      "Ressalvas ou ações",
+      "text"
+    ]
+  ],
+  [
+    "3.1",
+    [
+      "Produto e embalagem",
+      "text"
+    ],
+    [
+      "Condição de transporte",
+      "text"
+    ],
+    [
+      "Critério de proteção",
+      "text"
+    ],
+    [
+      "Método de verificação",
+      "text"
+    ]
+  ],
+  [
+    "3.2",
+    [
+      "Processo avaliado",
+      "text"
+    ],
+    [
+      "Requisito de qualidade",
+      "text"
+    ],
+    [
+      "Lacuna identificada",
+      "text"
+    ],
+    [
+      "Ação definida",
+      "text"
+    ]
+  ],
+  [
+    "3.3",
+    [
+      "Número da operação",
+      "text"
+    ],
+    [
+      "Processo e recurso",
+      "text"
+    ],
+    [
+      "Entrada",
+      "text"
+    ],
+    [
+      "Saída e próxima operação",
+      "text"
+    ]
+  ],
+  [
+    "3.4",
+    [
+      "Estação de trabalho",
+      "text"
+    ],
+    [
+      "Fluxo de material",
+      "text"
+    ],
+    [
+      "Restrição de layout",
+      "text"
+    ],
+    [
+      "Revisão da planta",
+      "text"
+    ]
+  ],
+  [
+    "3.5",
+    [
+      "Operação vinculada",
+      "text"
+    ],
+    [
+      "Modo e efeito da falha",
+      "text"
+    ],
+    [
+      "Causa do processo",
+      "text"
+    ],
+    [
+      "Controle e ação",
+      "text"
+    ]
+  ],
+  [
+    "3.6",
+    [
+      "Operação de pré-lançamento",
+      "text"
+    ],
+    [
+      "Característica e limite",
+      "text"
+    ],
+    [
+      "Controle reforçado",
+      "text"
+    ],
+    [
+      "Reação e responsável",
+      "text"
+    ]
+  ],
+  [
+    "3.7",
+    [
+      "Operação e posto",
+      "text"
+    ],
+    [
+      "Sequência de execução",
+      "text"
+    ],
+    [
+      "Parâmetro crítico",
+      "text"
+    ],
+    [
+      "Reação ao desvio",
+      "text"
+    ]
+  ],
+  [
+    "3.8",
+    [
+      "Instrumento e característica",
+      "text"
+    ],
+    [
+      "Tipo de estudo MSA",
+      "text"
+    ],
+    [
+      "Plano de coleta",
+      "text"
+    ],
+    [
+      "Critério de avaliação",
+      "text"
+    ]
+  ],
+  [
+    "3.9",
+    [
+      "Característica do processo",
+      "text"
+    ],
+    [
+      "Especificação",
+      "text"
+    ],
+    [
+      "Plano de subgrupos",
+      "text"
+    ],
+    [
+      "Índice e critério acordados",
+      "text"
+    ]
+  ],
+  [
+    "3.10",
+    [
+      "Necessidade do processo",
+      "text"
+    ],
+    [
+      "Recurso ou decisão",
+      "text"
+    ],
+    [
+      "Patrocinador",
+      "text"
+    ],
+    [
+      "Compromisso firmado",
+      "text"
+    ]
+  ],
+  [
+    "4.1",
+    [
+      "Lote e turno",
+      "text"
+    ],
+    [
+      "Peças produzidas",
+      "positive"
+    ],
+    [
+      "Peças conformes",
+      "nonnegative"
+    ],
+    [
+      "Duração em minutos",
+      "positive"
+    ]
+  ],
+  [
+    "4.2",
+    [
+      "Sistema de medição",
+      "text"
+    ],
+    [
+      "Método MSA",
+      "text"
+    ],
+    [
+      "Resultado do estudo",
+      "text"
+    ],
+    [
+      "Critério e parecer",
+      "text"
+    ]
+  ],
+  [
+    "4.3",
+    [
+      "Característica e unidade",
+      "text"
+    ],
+    [
+      "Limite inferior",
+      "number"
+    ],
+    [
+      "Limite superior",
+      "number"
+    ],
+    [
+      "Medições da corrida",
+      "series"
+    ]
+  ],
+  [
+    "4.4",
+    [
+      "Peça e revisão submetidas",
+      "text"
+    ],
+    [
+      "Nível de submissão",
+      "text"
+    ],
+    [
+      "Situação do PSW",
+      "text"
+    ],
+    [
+      "Referência do cliente",
+      "text"
+    ]
+  ],
+  [
+    "4.5",
+    [
+      "Teste de validação",
+      "text"
+    ],
+    [
+      "Condição do ensaio",
+      "text"
+    ],
+    [
+      "Resultado observado",
+      "text"
+    ],
+    [
+      "Critério de aprovação",
+      "text"
+    ]
+  ],
+  [
+    "4.6",
+    [
+      "Configuração da embalagem",
+      "text"
+    ],
+    [
+      "Condição do teste",
+      "text"
+    ],
+    [
+      "Defeito ou dano observado",
+      "text"
+    ],
+    [
+      "Parecer",
+      "text"
+    ]
+  ],
+  [
+    "4.7",
+    [
+      "Operação de produção",
+      "text"
+    ],
+    [
+      "Característica e método",
+      "text"
+    ],
+    [
+      "Frequência e tamanho da amostra",
+      "text"
+    ],
+    [
+      "Reação e dono",
+      "text"
+    ]
+  ],
+  [
+    "4.8",
+    [
+      "Escopo de aprovação",
+      "text"
+    ],
+    [
+      "Evidências de prontidão",
+      "text"
+    ],
+    [
+      "Parecer da liderança",
+      "text"
+    ],
+    [
+      "Pendências",
+      "text"
+    ]
+  ],
+  [
+    "5.1",
+    [
+      "Característica e unidade",
+      "text"
+    ],
+    [
+      "Dispersão anterior",
+      "positive"
+    ],
+    [
+      "Dispersão posterior",
+      "nonnegative"
+    ]
+  ],
+  [
+    "5.2",
+    [
+      "Canal de retorno",
+      "text"
+    ],
+    [
+      "Respostas recebidas",
+      "positive"
+    ],
+    [
+      "Respostas favoráveis",
+      "nonnegative"
+    ],
+    [
+      "Ação decorrente",
+      "text"
+    ]
+  ],
+  [
+    "5.3",
+    [
+      "Período ou cliente",
+      "text"
+    ],
+    [
+      "Entregas previstas",
+      "positive"
+    ],
+    [
+      "Entregas no prazo",
+      "nonnegative"
+    ],
+    [
+      "Ação de assistência",
+      "text"
+    ]
+  ],
+  [
+    "5.4",
+    [
+      "Ocorrência e causa",
+      "text"
+    ],
+    [
+      "Lição validada",
+      "text"
+    ],
+    [
+      "Documento ou família de destino",
+      "text"
+    ],
+    [
+      "Verificação da reaplicação",
+      "text"
+    ]
+  ]
+]

@@ -1,0 +1,91 @@
+{
+  "versao": "6.10.1",
+  "analisador": "rea-javascript-application",
+  "alvo": "src/",
+  "before": {
+    "evidence_id": "ev_bfe6d0a9c16cacf95480a75721259fe2c69fdd68f59bf8a3ce5870eb49908c02",
+    "root_sha256": "f5721a2b6099f59047f66ee382599876e3377ed796c1acfaa1c14e02dd623be8",
+    "graph_sha256": "e915bfa55b08e258c1dbcd031e994ba5c64f47a2968287432e638009c6ae04a4",
+    "contradictions": 0,
+    "arquivos": [
+      {
+        "path": "demo.js",
+        "bytes": 1600,
+        "parse": "complete"
+      },
+      {
+        "path": "components/botao.js",
+        "bytes": 272,
+        "parse": "partial"
+      },
+      {
+        "path": "domain/programa.js",
+        "bytes": 7260,
+        "parse": "partial"
+      },
+      {
+        "path": "config.js",
+        "bytes": 30,
+        "parse": "complete"
+      },
+      {
+        "path": "storage.js",
+        "bytes": 3983,
+        "parse": "complete"
+      },
+      {
+        "path": "domain/catalogo.js",
+        "bytes": 25791,
+        "parse": "partial"
+      },
+      {
+        "path": "index.js",
+        "bytes": 18089,
+        "parse": "partial"
+      }
+    ]
+  },
+  "after": {
+    "evidence_id": "ev_53e788011fd88b4fcb1de75d977a5f89dedca16fdb2cefbee9b3f0351c7d5742",
+    "root_sha256": "8f8c08bb758fca521f2eadd8ccbde98e4761051c7afdbd6842d426083e9d70c4",
+    "graph_sha256": "0c7f8e259da47ff70d7549850eb0308ce58491b458937a0ff9cbd77a22bb13b0",
+    "contradictions": 0,
+    "arquivos": [
+      {
+        "path": "demo.js",
+        "bytes": 1600,
+        "parse": "complete"
+      },
+      {
+        "path": "components/botao.js",
+        "bytes": 272,
+        "parse": "partial"
+      },
+      {
+        "path": "config.js",
+        "bytes": 30,
+        "parse": "complete"
+      },
+      {
+        "path": "index.js",
+        "bytes": 21042,
+        "parse": "partial"
+      },
+      {
+        "path": "storage.js",
+        "bytes": 3983,
+        "parse": "complete"
+      },
+      {
+        "path": "domain/programa.js",
+        "bytes": 8551,
+        "parse": "partial"
+      },
+      {
+        "path": "domain/catalogo.js",
+        "bytes": 25791,
+        "parse": "partial"
+      }
+    ]
+  }
+}

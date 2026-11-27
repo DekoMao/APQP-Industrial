@@ -1,0 +1,130 @@
+(function(){
+  'use strict';
+  var D=ProgramaAPQP,C=D.catalog,db,p,demo=true,view='painel',currentCode='1.1',filterPhase='',filterStatus='',search='',offset=0,listSeq=0;
+  var main=document.getElementById('conteudo'),alertBox=document.getElementById('alert');
+  var pages={painel:'Visão geral',atividades:'Atividades',gates:'Gates',historico:'Histórico',dados:'Portabilidade'};
+  var glyph={painel:'▦',atividades:'☷',gates:'◇',historico:'◷',dados:'⇅'};
+  function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+  function msg(s){alertBox.textContent=s||'';if(s)alertBox.focus();}
+  function error(e){msg(e.message||String(e));}
+  function act(key,label,cls,value){return '<button type="button" class="'+(cls||'subtle')+'" data-act="'+key+'" data-value="'+h(value)+'">'+h(label)+'</button>';}
+  function badge(s){return '<span class="badge '+(['aprovado','concluída'].indexOf(s)>=0?'ok':['em andamento','retido'].indexOf(s)>=0?'warn':'')+'">'+h(s)+'</span>';}
+  function title(label,name){return '<div class="pagehead"><div class="eyebrow">'+h(label)+'</div><h1>'+h(name)+'</h1></div>';}
+  function field(name,label,value,opts){opts=opts||{};var req=opts.req?' required':'',id='f-'+name;
+    return '<label class="'+(opts.wide?'wide':'')+'" for="'+id+'">'+h(label)+(opts.area?
+      '<textarea id="'+id+'" name="'+name+'" maxlength="'+(opts.max||1200)+'"'+req+'>'+h(value)+'</textarea>':
+      '<input id="'+id+'" name="'+name+'" type="'+(opts.type||'text')+'" maxlength="'+(opts.max||1000)+'" value="'+h(value)+'"'+req+'>')+'</label>';}
+  function select(name,label,options,value){return '<label>'+h(label)+'<select name="'+name+'" id="'+name+'">'+options.map(function(a){return '<option value="'+h(a[0])+'"'+(a[0]===value?' selected':'')+'>'+h(a[1])+'</option>';}).join('')+'</select></label>';}
+  function controls(label){if(demo)return '<div class="actions">'+act('copy','Criar cópia editável','gold')+'</div>';return '<div class="actions"><button class="solid" type="submit">'+h(label)+'</button></div>';}
+  function formActor(){return db.user.name&&db.user.name!=='Local'?'':field('actor','Autor do registro',p.meta.lead,{req:true,max:100});}
+  function nav(){document.getElementById('nav').innerHTML=Object.keys(pages).map(function(k){var on=(view==='edit'?'atividades':view)===k;return '<a href="#'+k+'" class="'+(on?'active':'')+'"'+(on?' aria-current="page"':'')+'><span aria-hidden="true">'+glyph[k]+'</span>'+pages[k]+'</a>';}).join('');
+    document.getElementById('crumb').textContent=pages[view]||({new:'Novo projeto',projects:'Projetos',edit:'Registro da atividade',gate:'Revisão de gate',dossier:'Dossiê de gate'})[view]||'Programa';}
+  function track(count,total){var out='<div class="track" aria-hidden="true">';for(var i=0;i<total;i++)out+='<i class="'+(i<count?'':'empty')+'"></i>';return out+'</div>';}
+  function typeLabel(e){if(e.kind==='drawing')return 'Revisão do desenho · '+e.drawing;return e.kind==='gate'?'Gate B-'+e.gate+' · '+e.decision:e.code+' · '+D.tasks[e.code].title;}
+  function recent(){return '<ul class="timeline">'+p.events.slice(-4).reverse().map(function(e){return '<li><small>'+h(e.actor)+' · '+h(e.at.slice(0,10))+'</small><strong>'+h(typeLabel(e))+'</strong></li>';}).join('')+'</ul>';}
+  function overview(){
+    var s=D.state(p),rows=Object.keys(s.rows).map(function(k){return s.rows[k];}),closed=rows.filter(function(r){return r.status!=='em andamento';}).length;
+    var g=Object.keys(s.gates).filter(function(k){return s.gates[k].entry.decision==='aprovado';}).length;
+    var progress='<div class="hero"><div class="eyebrow">Programa de qualidade</div><h1>'+h(p.meta.name)+'</h1><div class="metarow"><span class="tag">'+(demo?'DEMONSTRAÇÃO':'PROJETO')+'</span><span>Peça '+h(p.meta.part)+'</span><span>Rev. '+h(s.drawing)+'</span><span>'+h(p.meta.customer)+'</span></div></div>';
+    function metric(label,value){return '<div class="metric"><span class="metric-label">'+label+'</span><strong>'+value+'</strong></div>';}
+    progress+='<div class="metrics">'+metric('Atividades encerradas',closed+' <small>/ 52</small>')+metric('Em andamento',rows.length-closed)+metric('Gates aprovados',g+' <small>/ 6</small>')+metric('Registros',p.events.length)+'</div>';
+    return progress+'<div class="columns"><section class="panel"><div class="panelhead"><h2>Progresso por fase</h2>'+act('activities','Ver atividades','textbutton')+'</div>'+C.phases.map(function(n,i){
+      var ts=C.tasks.filter(function(t){return Number(t.code.split('.')[0])===i+1;}),done=ts.filter(function(t){var e=s.rows[t.code];return e&&e.status!=='em andamento';}).length;
+      return '<button class="phase" data-act="phase" data-value="'+(i+1)+'"><span class="num">0'+(i+1)+'</span><span class="phaseinfo">'+h(n)+track(done,ts.length)+'</span><span class="phasenum">'+done+'/'+ts.length+'</span></button>';
+    }).join('')+'</section><section class="panel"><div class="panelhead"><h2>Últimos registros</h2>'+act('history','Histórico','textbutton')+'</div>'+(p.events.length?recent():'<p class="empty">O histórico começa no primeiro registro.</p>')+'</section></div>'+(demo?'<div class="actions">'+act('copy','Usar este exemplo','solid')+'<span class="footnote">Dados fictícios para explorar o fluxo.</span></div>':'<div class="actions">'+act('drawing','Registrar revisão do desenho')+'</div>');
+  }
+  function matches(text,term){return text.toLowerCase().indexOf(term.trim().toLowerCase())>=0;}
+  function tasklist(){
+    var s=D.state(p),ts=C.tasks.filter(function(t){var e=s.rows[t.code],status=e?e.status:'pendente';return (!filterPhase||t.code.split('.')[0]===filterPhase)&&(!filterStatus||status===filterStatus)&&matches(t.code+' '+t.title,search);});
+    return '<div class="panelhead"><h2>Registros da fase</h2><span class="toolcount">'+ts.length+' atividades</span></div><div class="rows">'+ts.map(function(t){return '<button class="rowlink" data-act="edit" data-value="'+t.code+'"><span class="smallcode">'+t.code+'</span><span class="rowtitle">'+h(t.title)+'</span>'+badge(s.rows[t.code]?s.rows[t.code].status:'pendente')+'</button>';}).join('')+(ts.length?'':'<p class="empty">Nenhuma atividade corresponde ao filtro.</p>')+'</div>';
+  }
+  function activities(){return title(p.meta.name,'Atividades')+'<div class="toolbar"><label class="search">Buscar atividade<input id="search" value="'+h(search)+'" placeholder="Nome ou código"></label>'+select('phasefilter','Fase',[['','Todas']].concat(C.phases.map(function(n,i){return [String(i+1),n];})),filterPhase)+select('statusfilter','Situação',[['','Todas'],['pendente','Pendente'],['em andamento','Em andamento'],['concluída','Concluída'],['não aplicável','Não aplicável']],filterStatus)+'</div><section class="panel" id="tasklist">'+tasklist()+'</section>';}
+  function edit(){
+    var t=D.tasks[currentCode],e=D.state(p).rows[t.code]||{values:[],status:'em andamento',owner:p.meta.lead};
+    return title('Fase '+t.code.split('.')[0]+'  /  Atividade '+t.code,t.title)+'<form class="formpane" data-kind="activity"><div class="panelhead"><h2>Registro de engenharia</h2>'+badge(e.status)+'</div><div class="fields">'+
+      select('status','Situação',['em andamento','concluída','não aplicável'].map(function(x){return [x,x];}),e.status)+field('owner','Responsável',e.owner,{req:true,max:100})+field('due','Prazo',e.due,{type:'date',req:true})+formActor()+'</div><fieldset class="fieldgroup" id="technical"><legend>Dados da atividade</legend><div class="fields">'+t.fields.map(function(f,i){
+        return field('v'+i,f.label+(f.type==='series'?' (separar por ponto e vírgula)':''),e.values[i],{area:f.type==='text'||f.type==='series',max:f.type==='series'?4000:1000});
+      }).join('')+'</div></fieldset><div class="fields">'+field('ref','Documento de evidência e revisão',e.ref,{wide:true,max:400})+field('note','Observação ou justificativa de inaplicabilidade',e.note,{wide:true,area:true})+'</div><div class="result" id="calc" aria-live="polite">'+h(e.result)+'</div>'+controls('Salvar revisão')+'</form>';
+  }
+  function gates(){var st=D.state(p);return title(p.meta.name,'Gates de aprovação')+C.gates.map(function(g,i){var record=st.gates[i];return '<section class="panel gate"><div class="titleline"><div><span class="smallcode">B-'+i+'</span><h2>'+h(g)+'</h2></div>'+badge(record?record.entry.decision:'aguardando revisão')+'</div>'+(record?'<p>'+h(record.entry.note)+'</p><small>'+h(record.entry.actor)+' · Registro '+record.revision+'</small>':'')+'<div>'+act('gate','Revisar gate','textbutton',i)+' · '+act('dossier','Ver dossiê','textbutton',i)+'</div></section>';}).join('');}
+  var currentGate=0;
+  var historicalRevision;
+  function readinessPanel(report) {
+    return '<section class="panel gate"><h2>Prontidão para decisão</h2>'+
+      (report.reasons.length ? '<ul>'+report.reasons.map(function (reason) {return '<li>'+h(reason)+'</li>';}).join('')+'</ul>'
+      : '<p>Pré-requisitos atendidos. A decisão cabe à pessoa autorizada.</p>')+
+      act('dossier','Consultar dossiê completo','textbutton',currentGate)+'</section>';
+  }
+  function dossierPage() {
+    var r=D.dossier(p,currentGate,historicalRevision), historical=historicalRevision!==undefined;
+    var entry=r.decision && r.decision.entry;
+    var comparisonDay=historical?p.events[historicalRevision-1].at.slice(0,10):new Date().toISOString().slice(0,10);
+    var lines=r.items.map(function(item){
+      var late=item.status==='em andamento' && item.due && item.due<comparisonDay;
+      var status=item.status+(late?' · vencida':'');
+      var evidence=h(item.evidence||'—');
+      if(item.status==='não aplicável') evidence+='<br>'+h(item.note);
+      return '<tr><th scope="row">'+h(item.code+' · '+item.title)+'</th><td>'+h(status)+'</td><td>'+
+        h(item.owner||'Sem atribuição')+'<br>'+h(item.due||'Sem prazo')+'</td><td>'+evidence+'</td></tr>';
+    });
+    var table=lines.length?'<div class="tablewrap"><table class="gateitems"><thead><tr><th>Entrega</th><th>Situação</th><th>Responsável e prazo</th><th>Evidência ou justificativa</th></tr></thead><tbody>'+lines.join('')+'</tbody></table></div>':
+      '<p>O B-0 registra a análise do conceito do programa. A matriz de atividades começa na fase 1.</p>';
+    return title(historical?'Dossiê histórico · registro '+r.revision:'Dossiê atual · registro '+r.revision,'B-'+currentGate+' · '+C.gates[currentGate])+
+      '<section class="panel dossier"><h2>'+h(p.meta.name)+'</h2><p>'+h(p.meta.customer)+' · Peça '+h(p.meta.part)+' · Rev. '+h(r.drawing)+'</p>'+
+      '<p><strong>Decisão registrada</strong> · '+h(entry?entry.decision:'aguardando revisão')+'</p>'+
+      (entry?'<p>'+h(entry.actor)+' · '+h(entry.at)+' · '+h(entry.ref)+'</p><p>'+h(entry.note)+'</p>':'')+
+      '<p><strong>Atividades abertas</strong> · '+r.open.length+' de '+r.items.length+'</p>'+
+      r.reasons.map(function(x){return '<p>'+h(x)+'</p>';}).join('')+table+
+      '<p class="footnote">Referência de prazo em UTC: '+h(comparisonDay)+'.</p><div class="actions">'+act('print','Imprimir ou salvar PDF','solid')+'</div></section>';
+  }
+  function gateForm(){return title('Gate B-'+currentGate,C.gates[currentGate])+readinessPanel(D.dossier(p,currentGate))+'<form data-kind="gate" class="formpane"><div class="fields">'+select('decision','Decisão',[['retido','Reter'],['aprovado','Aprovar']],'retido')+formActor()+field('ref','Evidência analisada e revisão','',{wide:true,req:true,max:400})+field('note','Parecer e pendências','',{wide:true,area:true,req:true})+'</div>'+controls('Registrar decisão')+'</form>';}
+  function history(){
+    function pair(k,v){return v?'<dt>'+h(k)+'</dt><dd>'+h(v)+'</dd>':'';}
+    return title(p.meta.name,'Histórico de revisões')+'<section class="panel">'+(p.events.length?p.events.map(function(e,i){
+      return '<details><summary>#'+(i+1)+' · '+h(typeLabel(e))+'</summary><dl>'+pair('Data e autor',e.at+' · '+e.actor)+pair('Situação',e.status||e.decision)+pair('Responsável e prazo',e.owner?e.owner+' · '+e.due:'')+pair('Evidência',e.ref)+pair('Observação',e.note)+(e.values||[]).map(function(v,j){return pair(D.tasks[e.code].fields[j].label,v);}).join('')+pair('Cálculo registrado',e.result)+'</dl>'+(e.kind==='gate'?act('pastgate','Ver dossiê desta decisão','textbutton',i+1):'')+'</details>';}).reverse().join(''):'<p class="empty">Nenhuma revisão registrada.</p>')+'</section>';
+  }
+  function drawing(){return title(p.meta.name,'Nova revisão do desenho')+'<form class="formpane" data-kind="drawing"><p>Ao registrar uma revisão, as atividades e os gates passam por nova análise. Os registros da revisão anterior ficam disponíveis no histórico.</p><div class="fields">'+field('drawing','Nova revisão','',{req:true,max:40})+formActor()+field('ref','Documento de alteração e revisão','',{wide:true,req:true,max:400})+field('note','Motivo e impacto','',{wide:true,req:true,area:true})+'</div>'+controls('Registrar revisão')+'</form>';}
+  function transfer(){return title('Dados do programa','Portabilidade')+'<div class="transfer"><section class="panel"><h2>Exportar projeto</h2><p>O arquivo JSON v1 inclui a identificação, as atividades, as referências de evidência e todas as decisões de gate.</p><div class="actions">'+act('export','Baixar JSON','solid')+'</div></section><form class="panel" data-kind="import"><h2>Restaurar projeto</h2><p>Selecione uma exportação. O identificador deve ser novo neste ambiente.</p><div class="fields"><label class="wide">Arquivo JSON<input type="file" name="file" accept=".json,application/json" required></label></div><button type="submit">Importar projeto</button></form></div>';}
+  function create(){return title('Cadastro','Novo projeto')+'<form class="formpane" data-kind="new"><div class="fields">'+[['name','Nome do projeto',120],['customer','Cliente',100],['part','Código da peça',80],['drawing','Revisão do desenho',40],['lead','Líder do programa',100]].map(function(f){return field(f[0],f[1],'',{req:true,max:f[2]});}).join('')+'</div><button type="submit" class="solid">Criar projeto</button></form>';}
+  function projects(){var seq=++listSeq;db.list(offset).then(function(rows){if(view!=='projects'||seq!==listSeq)return;
+    document.getElementById('projects').innerHTML=(rows.map(function(r){return '<button class="rowlink" data-act="open" data-value="'+h(r.id)+'"><span class="rowtitle">'+h(r.name)+'</span><span class="smallcode">'+r.revision+' registros</span></button>';}).join('')||'<p class="empty">Nenhum projeto nesta página.</p>')+'<div class="actions">'+(offset?act('prev','Anterior'):'')+(rows.length===40?act('next','Próxima'):'')+'</div>';}).catch(error);
+    return title('Portfólio','Projetos')+'<div class="panel" id="projects">Consultando…</div>';}
+  function display(){nav();var f={painel:overview,atividades:activities,gates:gates,historico:history,dados:transfer,new:create,projects:projects,drawing:drawing,gate:gateForm,edit:edit,dossier:dossierPage};main.innerHTML=(f[view]||overview)();
+    if(view==='edit')syncForm();
+    if((view==='edit'||view==='gate')&&!demo&&(db.user.role==='leitura'||(view==='gate'&&db.user.role!=='aprovação'))){main.querySelector('button[type=submit]').disabled=true;}
+  }
+  function go(v){msg('');view=v;if(location.hash!==('#'+v))location.hash=v;display();}
+  function use(pr){p=pr;demo=false;try{sessionStorage.setItem('apqp-current',p.id);}catch(ignore){}go('painel');}
+  var copying=false;
+  function reopen(next){if(demo){go(next);return;}db.load(p.id).then(function(fresh){p=fresh;go(next);}).catch(error);}
+  function copy(){if(copying)return;copying=true;var ex=exemploAPQP();var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);ex.id=Array.prototype.map.call(bytes,function(n){return ('0'+n.toString(16)).slice(-2);}).join('');db.restore(ex).then(use).catch(error).then(function(){copying=false;});}
+  function syncForm(){var f=main.querySelector('form'),na=f.elements.status.value==='não aplicável',complete=f.elements.status.value==='concluída';document.getElementById('technical').disabled=na;
+    D.tasks[currentCode].fields.forEach(function(x,i){f.elements['v'+i].required=complete;});f.elements.ref.required=complete;f.elements.note.required=na;
+    var vals=D.tasks[currentCode].fields.map(function(x,i){return f.elements['v'+i].value;});var el=document.getElementById('calc');el.textContent='';
+    if(na||!vals.every(function(x){return x.trim();}))return;
+    try{var tmp=D.project(p.id,p.meta,p.created);var e=D.append(tmp,{kind:'activity',code:currentCode,status:'em andamento',owner:'Prévia',due:'2000-01-01',ref:'',note:'',values:vals},'Prévia',new Date().toISOString());el.textContent=e.result||'';}catch(err){el.textContent=err.message;}
+  }
+  function readFile(f){return new Promise(function(ok,no){var r=new FileReader();r.onerror=function(){no(Error('Falha na leitura do arquivo.'));};r.onload=function(){try{ok(JSON.parse(r.result));}catch(e){no(Error('Arquivo JSON inválido.'));}};r.readAsText(f);});}
+  document.addEventListener('click',function(e){var b=e.target;while(b&&b!==document&&!b.getAttribute('data-act'))b=b.parentNode;if(!b||b===document||!db)return;var k=b.getAttribute('data-act'),v=b.getAttribute('data-value');
+    if(k==='print')window.print();else if(k==='dossier'){currentGate=Number(v);historicalRevision=undefined;reopen('dossier');}else if(k==='pastgate'){historicalRevision=Number(v);currentGate=p.events[historicalRevision-1].gate;go('dossier');}else if(k==='drawing')reopen('drawing');else if(k==='new'||k==='projects'){offset=0;go(k);}else if(k==='copy')copy();else if(k==='history')go('historico');else if(k==='export'){
+      var url=URL.createObjectURL(new Blob([JSON.stringify(p)],{type:'application/json'}));var a=document.createElement('a');a.href=url;a.download='APQP-'+p.id+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2000);
+    }else if(k==='phase'||k==='activities'){filterPhase=k==='phase'?v:'';filterStatus='';search='';go('atividades');}else if(k==='edit'){currentCode=v;reopen('edit');}else if(k==='gate'){currentGate=Number(v);reopen('gate');}else if(k==='open')db.load(v).then(use).catch(error);else if(k==='next'||k==='prev'){offset+=k==='next'?40:-40;display();}
+  });
+  main.addEventListener('input',function(e){if(e.target.id==='search'){search=e.target.value;document.getElementById('tasklist').innerHTML=tasklist();}else if(view==='edit')syncForm();});
+  main.addEventListener('change',function(e){if(e.target.id==='phasefilter'||e.target.id==='statusfilter'){filterPhase=document.getElementById('phasefilter').value;filterStatus=document.getElementById('statusfilter').value;document.getElementById('tasklist').innerHTML=tasklist();}else if(view==='edit')syncForm();});
+  main.addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target,k=f.getAttribute('data-kind'),btn=f.querySelector('button[type=submit]');if(!btn||btn.disabled)return;
+    var idle=btn.textContent;BotaoAPQP.lock(btn,true,idle);msg('');function v(n){return f.elements[n]?f.elements[n].value:'';}
+    Promise.resolve().then(function(){
+      if(k==='new')return db.create({name:v('name'),customer:v('customer'),part:v('part'),drawing:v('drawing'),lead:v('lead')}).then(use);
+      if(k==='import'){var file=f.elements.file.files[0];if(file.size>8*1024*1024)throw Error('Limite de importação: 8 MiB.');return readFile(file).then(db.restore).then(use);}
+      if(demo)throw Error('Crie uma cópia editável para registrar alterações.');
+      var event=k==='drawing'?{kind:'drawing',drawing:v('drawing'),ref:v('ref'),note:v('note')}:k==='gate'?{kind:'gate',gate:currentGate,decision:v('decision'),ref:v('ref'),note:v('note')}:{kind:'activity',code:currentCode,status:v('status'),owner:v('owner'),due:v('due'),ref:v('ref'),note:v('note'),values:D.tasks[currentCode].fields.map(function(x,i){return v('v'+i);})};
+      return db.append(p,event,v('actor')||db.user.name).then(function(saved){p=saved;go(k==='drawing'?'painel':k==='gate'?'gates':'atividades');msg('Revisão registrada.');});
+    }).catch(error).then(function(){BotaoAPQP.lock(btn,false,idle);});
+  });
+  window.addEventListener('hashchange',function(){if(!db||!p)return;var v=location.hash.slice(1);if(pages[v]||['new','projects','edit','gate','drawing','dossier'].indexOf(v)>=0){if(view!==v){view=v;msg('');display();}}});
+  APQPStorage.connect().then(function(s){db=s;document.getElementById('mode').textContent=db.mode;return db.list(0);}).then(function(rows){
+    var last;try{last=sessionStorage.getItem('apqp-current');}catch(ignore){}
+    if(last||rows.length)return db.load(last||rows[0].id).then(function(pr){p=pr;demo=false;},function(){if(rows.length)return db.load(rows[0].id).then(function(pr){p=pr;demo=false;});});
+  }).then(function(){if(!p)p=exemploAPQP();var tab=location.hash.slice(1);view=pages[tab]?tab:'painel';display();}).catch(error);
+}());
