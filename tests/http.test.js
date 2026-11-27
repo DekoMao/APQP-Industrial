@@ -12,6 +12,7 @@ test('fluxo HTTP com perfis, controle de origem, concorrência e restauração',
   const r=await call('/api/v1/projects','qe',{meta});assert.equal(r.status,201);const p=await r.json();
   assert.match(await (await call('/lite?id='+p.id,'leitor')).text(),/Voz do Cliente/);
   const route='/api/v1/projects/'+p.id+'/events';assert.equal((await call(route,'qe',{revision:0,event:gate(0)})).status,403);
+  assert.equal((await call(route,'qe',{revision:0,event:{kind:'baseline',ref:'ATA'}})).status,403);
   assert.equal((await call(route,'qa',{revision:0,event:gate(0),actor:'outro'})).status,200);
   assert.equal((await call(route,'qa',{revision:0,event:gate(0)})).status,409);
   const saved=await (await call(route,'qe',{revision:1,event:activity()})).json();assert.equal(saved.events[0].actor,'qa');

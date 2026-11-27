@@ -1,5 +1,6 @@
 """Ensaio Playwright da tela de cronograma. Executar contra uma instância de teste."""
 import os
+import re
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright, expect
@@ -17,8 +18,8 @@ with sync_playwright() as pw:
             if os.getenv("APQP_CAPTURAS"):
                 captures = Path(os.environ["APQP_CAPTURAS"])
                 captures.mkdir(parents=True, exist_ok=True)
-                mode = "navegador" if page.locator("#mode").inner_text() == "Neste navegador" else "sql"
-                page.screenshot(path=captures / f"cronograma-{mode}-{width}.png")
+                storage = "navegador" if page.locator("#mode").inner_text() == "Neste navegador" else "sql"
+                page.screenshot(path=captures / f"cronograma-{storage}-{width}.png")
             search = page.locator("#sched-search")
             search.fill("PFMEA")
             for mode in ["Tabela", "Cartões", "Gantt"]:
@@ -48,6 +49,56 @@ with sync_playwright() as pw:
             expect(page).to_have_url(historic)
             page.reload()
             expect(page.get_by_role("heading",level=1)).to_contain_text("B-0")
+            nav = page.get_by_role("navigation")
+            nav.get_by_role("link", name="Risco e controle").click()
+            expect(page.locator(".trace-card")).to_contain_text("PF-20.1")
+            expect(page.locator(".trace-card")).to_contain_text("PC-20.1")
+            if os.getenv("APQP_CAPTURAS"):
+                display = context.new_cdp_session(page)
+                display.send("Emulation.setEmulatedVisionDeficiency", {"type": "achromatopsia"})
+                page.screenshot(path=captures / f"risco-controle-cinza-{storage}-{width}.png")
+                display.send("Emulation.setEmulatedVisionDeficiency", {"type": "none"})
+                display.detach()
+            trace_form = page.locator("form[data-kind=trace]")
+            for name in ["operation", "characteristic", "failure", "control"]:
+                trace_form.locator(f"select[name={name}]").select_option(index=1)
+            trace_form.get_by_label("Identificador da linha da PFMEA").fill("PF-20.1")
+            trace_form.get_by_label("Identificador da linha do plano").fill("PC-20.1")
+            trace_form.get_by_role("button", name="Registrar vínculo").click()
+            expect(page.locator(".trace-card").first).to_contain_text("vigente")
+
+            nav.get_by_role("link", name="Controle do cronograma").click()
+            expect(page.get_by_role("row").filter(has_text="3.6")).to_contain_text("2 d depois")
+            edge = page.locator("form[data-kind=dependency]")
+            edge.get_by_label("Predecessora").select_option("3.6")
+            edge.get_by_label("Sucessora").select_option("3.5")
+            edge.get_by_role("button", name="Registrar dependência").click()
+            expect(page.get_by_role("alert")).to_contain_text("ciclo")
+            edge.get_by_label("Sucessora").select_option("4.1")
+            edge.get_by_role("button", name="Registrar dependência").click()
+            expect(page.locator(".dependencies")).to_contain_text("4.1")
+            expect(nav.get_by_role("link", name="Portabilidade")).to_be_visible()
+            expect(page.locator("#mode")).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+            nav.get_by_role("link", name="Gates", exact=True).click()
+            page.locator(".gate").nth(1).get_by_role("button", name="Ver dossiê").click()
+            expect(page.get_by_role("heading",level=1)).to_contain_text("B-1")
+            dossier = page.url
+            page.locator(".dossier button[data-act=dossier-edit]").first.click()
+            owner = page.get_by_label("Responsável", exact=True)
+            owner.fill("Qualidade piloto")
+            page.once("dialog", lambda d: d.dismiss())
+            nav.get_by_role("link", name="Histórico").click()
+            expect(owner).to_have_value("Qualidade piloto")
+            page.once("dialog", lambda d: d.dismiss())
+            page.evaluate("history.back()")
+            expect(page).to_have_url(re.compile(r"#edit/"))
+            expect(owner).to_have_value("Qualidade piloto")
+            page.get_by_label("Prazo", exact=True).fill("2026-12-14")
+            page.get_by_role("button",name="Salvar revisão").click()
+            expect(page).to_have_url(dossier)
+            expect(page.locator(".dossier")).to_contain_text("Qualidade piloto")
             print(f"OK {url} {width}px: filtro, três vistas, cópia, gravação, Voltar, recarga")
             context.close()
     browser.close()

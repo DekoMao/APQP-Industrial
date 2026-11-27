@@ -18,5 +18,17 @@ function exemploAPQP(){
   add('2.11',['CE-01','Ajuste funcional do sensor','Conforme desenho C','OP-20 Furação'],'CE-01 Rev. B');
   add('3.3',['OP-20','Furação em dispositivo','Suporte usinado','Inspeção dimensional'],'FLX-01 Rev. A');
   add('3.5',['OP-20','Furo deslocado e perda de alinhamento','Folga no dispositivo','Verificar referência antes do lote'],'PFMEA-02 Minuta','em andamento');
+  addControl();
+  function addControl(){
+    d.append(p,{kind:'activity',code:'3.6',owner:'Qualidade',status:'em andamento',start:'2026-11-02',due:'2026-12-02',
+      values:['OP-20','Posição do furo conforme SUP-042 C','Medir posição no dispositivo','Segregar lote e avisar Engenharia'],ref:'PC-PL-02 Rev. A'},'Qualidade',stamp);
+    var latest=d.planning.project(p.events).latest;
+    d.append(p,{kind:'trace',operation:latest['3.3'],characteristic:latest['2.11'],failure:latest['3.5'],control:latest['3.6'],
+      failureLine:'PF-20.1',controlLine:'PC-20.1'},'Equipe de industrialização',stamp);
+    d.append(p,{kind:'baseline',ref:'ATA-PLAN-01 Rev. A'},'Coordenação',stamp);
+    d.append(p,{kind:'dependency',before:'3.5',after:'3.6',enabled:true},'Qualidade',stamp);
+    var change=Object.assign({},p.events[latest['3.6']-1],{due:'2026-12-04',ref:'PC-PL-02 Rev. B'});
+    d.append(p,change,'Qualidade','2026-11-04T12:00:00.000Z');
+  }
   return p;
 }

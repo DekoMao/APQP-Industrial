@@ -51,3 +51,11 @@ Em **Gates**, consulte as pendências antes de dar o parecer. Abra o dossiê par
 ## Cronograma por peça
 
 Abra **Cronograma** na navegação ou **Abrir cronograma da peça** no painel. Alterne entre Gantt, Tabela e Cartões com os mesmos filtros. Abra uma atividade pelo código e título e registre o início planejado e o prazo. O Gantt mostra uma barra entre as datas ou um marco quando apenas o prazo está disponível. A ficha de demonstração permite criar uma cópia editável da própria atividade.
+
+## Versão 1.3 · Risco e controle e planejamento aprovado
+
+Em **Risco e controle**, siga a operação OP-20 da peça de demonstração. A linha PF-20.1 da PFMEA registra o furo deslocado. A linha PC-20.1 do plano registra a medição da posição. O cartão identifica os documentos e as revisões usados. Uma ficha atualizada sinaliza que o vínculo precisa de revisão.
+
+Em **Controle do cronograma**, consulte a data original e a atual de cada entrega. No exemplo, o prazo da atividade 3.6 passou de 2 para 4 de dezembro. A tela também identifica predecessoras abertas e sobreposições. No dossiê atual, selecione uma entrega em aberto para editar e retornar ao mesmo gate.
+
+A versão web usa armazenamento individual no navegador. Para gravar, crie uma cópia do exemplo ou um projeto. O modo servidor mantém os perfis de leitura, engenharia e aprovação. A linha de base é única por revisão de desenho. [Contrato de dados](docs/04-api.md)
