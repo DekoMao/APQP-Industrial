@@ -18,8 +18,8 @@ with sync_playwright() as pw:
             if os.getenv("APQP_CAPTURAS"):
                 captures = Path(os.environ["APQP_CAPTURAS"])
                 captures.mkdir(parents=True, exist_ok=True)
-                mode = "navegador" if page.locator("#mode").inner_text() == "Neste navegador" else "sql"
-                page.screenshot(path=captures / f"cronograma-{mode}-{width}.png")
+                storage = "navegador" if page.locator("#mode").inner_text() == "Neste navegador" else "sql"
+                page.screenshot(path=captures / f"cronograma-{storage}-{width}.png")
             search = page.locator("#sched-search")
             search.fill("PFMEA")
             for mode in ["Tabela", "Cartões", "Gantt"]:
@@ -53,13 +53,17 @@ with sync_playwright() as pw:
             nav.get_by_role("link", name="Risco e controle").click()
             expect(page.locator(".trace-card")).to_contain_text("PF-20.1")
             expect(page.locator(".trace-card")).to_contain_text("PC-20.1")
+            if os.getenv("APQP_CAPTURAS"):
+                gray = page.add_style_tag(content="html {filter: grayscale(1)}")
+                page.screenshot(path=captures / f"risco-controle-cinza-{storage}-{width}.png")
+                gray.evaluate("el => el.remove()")
             trace_form = page.locator("form[data-kind=trace]")
             for name in ["operation", "characteristic", "failure", "control"]:
                 trace_form.locator(f"select[name={name}]").select_option(index=1)
             trace_form.get_by_label("Identificador da linha da PFMEA").fill("PF-20.1")
             trace_form.get_by_label("Identificador da linha do plano").fill("PC-20.1")
             trace_form.get_by_role("button", name="Registrar vínculo").click()
-            expect(page.locator(".trace-card").first()).to_contain_text("vigente")
+            expect(page.locator(".trace-card").first).to_contain_text("vigente")
 
             nav.get_by_role("link", name="Controle do cronograma").click()
             expect(page.get_by_role("row").filter(has_text="3.6")).to_contain_text("2 d depois")
