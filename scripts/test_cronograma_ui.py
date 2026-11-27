@@ -1,17 +1,24 @@
 """Ensaio Playwright da tela de cronograma. Executar contra uma instância de teste."""
 import os
+from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
-    for url in sys.argv[1:]:
-        for width in ([1366, 390] if ":4173" in url else [390] if ":4181" in url else [1366]):
+    for case in sys.argv[1:]:
+        url, sizes = case.split(",")
+        for width in map(int, sizes.split("+")):
             context = browser.new_context(viewport={"width": width, "height": 844})
             page = context.new_page()
             page.goto(url)
             page.get_by_role("button", name="Abrir cronograma da peça").click()
             expect(page.get_by_role("status")).to_have_text("52 de 52 atividades")
+            if os.getenv("APQP_CAPTURAS"):
+                captures = Path(os.environ["APQP_CAPTURAS"])
+                captures.mkdir(parents=True, exist_ok=True)
+                mode = "navegador" if page.locator("#mode").inner_text() == "Neste navegador" else "sql"
+                page.screenshot(path=captures / f"cronograma-{mode}-{width}.png")
             search = page.locator("#sched-search")
             search.fill("PFMEA")
             for mode in ["Tabela", "Cartões", "Gantt"]:

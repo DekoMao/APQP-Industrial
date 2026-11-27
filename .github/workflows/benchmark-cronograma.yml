@@ -51,4 +51,8 @@ jobs:
           PORT=4180 APQP_DB="$RUNNER_TEMP/ux.sqlite" node server/http.js >/tmp/apqp-server.log 2>&1 &
           PORT=4181 APQP_DB="$RUNNER_TEMP/ux-mobile.sqlite" node server/http.js >/tmp/apqp-mobile.log 2>&1 &
           for port in 4173 4180 4181; do curl --fail --retry 10 --retry-connrefused "http://127.0.0.1:$port/" -o /dev/null; done
-          CHROME_BIN="$(command -v google-chrome)" python scripts/test_cronograma_ui.py http://127.0.0.1:4173 http://127.0.0.1:4180 http://127.0.0.1:4181
+          APQP_CAPTURAS=capturas CHROME_BIN="$(command -v google-chrome)" python scripts/test_cronograma_ui.py http://127.0.0.1:4173,1366+390 http://127.0.0.1:4180,1366 http://127.0.0.1:4181,390
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telas-cronograma
+          path: capturas/

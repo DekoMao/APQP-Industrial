@@ -1,0 +1,35 @@
+{
+  "data": "2026-11-27T18:23:06.052848+00:00",
+  "scrapling": "0.5.1",
+  "fonte": {
+    "url": "https://qualitymanager.com.br/apqp/",
+    "tipo": "amostra textual pública normalizada",
+    "sha256_amostra": "694c20b11f7e741169b6dc92f72c31ab0a4116619e54a8c4e7da0a9394de12d8",
+    "evidencias": [
+      {
+        "marcador": "por fase do APQP",
+        "linhas": [
+          "80"
+        ]
+      },
+      {
+        "marcador": "Formulários personalizados",
+        "linhas": [
+          "119"
+        ]
+      },
+      {
+        "marcador": "Acompanhamento em tempo real",
+        "linhas": [
+          "123"
+        ]
+      },
+      {
+        "marcador": "FMEA",
+        "linhas": [
+          "61"
+        ]
+      }
+    ]
+  }
+}

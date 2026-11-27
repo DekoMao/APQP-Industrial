@@ -23,3 +23,5 @@ O fluxo de benchmarking no GitHub Actions gera os resultados JSON de Scrapling e
 ## Limites do cronograma
 
 A duração representa o intervalo entre datas planejadas. Dependências entre atividades, linha de base, caminho crítico e vínculos entre linhas de PFMEA e Plano de Controle permanecem fora desta entrega. Formulários e aprovações usam o domínio e o controle de acesso já existentes.
+
+[Marcadores extraídos com Scrapling](benchmark/qualitymanager-coleta.json) · [Primeira execução concluída do benchmark e do teste de interface](https://github.com/DekoMao/APQP-Industrial/actions/runs/46049037981)

@@ -53,3 +53,6 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,3.3vw,3.1rem);letter-spacing:-.055
   .sc-head{padding:1rem}.sc-phase summary span:last-child{display:block;margin-left:1rem}
   .sc-page,.sc-scroll{max-width:100%}
 }
+
+.sc-queue {padding:0;border:0}
+.sc-queue summary {background:#f6f8f4;color:#44594e;font-size:.85rem;padding:.45rem .75rem}

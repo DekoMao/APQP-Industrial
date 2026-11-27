@@ -79,6 +79,15 @@
       if(type==='tabela')values='<div class="sc-scroll"><table><thead><tr><th>Atividade</th><th>Responsável</th><th>Início</th><th>Prazo</th><th>Situação</th></tr></thead><tbody>'+values+'</tbody></table></div>';
       if(type==='cards')values='<div class="sc-cards">'+values+'</div>';
       if(type==='gantt'){
+        var dated=list.filter(function(r){return r.due;});
+        var undated=list.filter(function(r){return !r.due;});
+        var queue='';
+        if(undated.length){
+          var expand=(term||options.phase||options.status)?' open':'';
+          queue='<details class="sc-queue"'+expand+'><summary>Atividades sem prazo ('+undated.length+')</summary>'+
+            undated.map(function(r){return row(r,type,axis);}).join('')+'</details>';
+        }
+        values=dated.map(function(r){return row(r,type,axis);}).join('')+queue;
         var scaleText=axis ? axis.ticks.map(function(t){return '<span>'+t+'</span>';}).join('') : 'Aguardando datas';
         values='<div class="sc-scroll"><div class="sc-grid"><div class="sc-row sc-axis"><span>Atividade e responsável</span><div>'+scaleText+'</div><span>Situação</span></div>'+values+'</div></div>';
       }
