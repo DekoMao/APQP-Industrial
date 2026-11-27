@@ -1,0 +1,38 @@
+name: Benchmark do cronograma
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/bench_qualitymanager.py'
+      - '.github/workflows/benchmark-cronograma.yml'
+permissions:
+  contents: read
+jobs:
+  evidencias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Extrair evidências públicas
+        run: |
+          python -m pip install scrapling==0.5.1
+          python scripts/bench_qualitymanager.py | tee qualitymanager.json
+        shell: bash
+      - name: Inspecionar o JavaScript do APQP Industrial
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rea" --no-audit --ignore-scripts rea-agents@6.10.1
+          "$RUNNER_TEMP/rea/node_modules/.bin/rea" analyze-javascript-application "$PWD/src" --json > rea-cronograma.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark-cronograma
+          path: |
+            qualitymanager.json
+            rea-cronograma.json
