@@ -81,6 +81,7 @@ with sync_playwright() as pw:
 
             nav.get_by_role("link", name="Gates", exact=True).click()
             page.locator(".gate").nth(1).get_by_role("button", name="Ver dossiê").click()
+            expect(page.get_by_role("heading",level=1)).to_contain_text("B-1")
             dossier = page.url
             page.locator(".dossier button[data-act=dossier-edit]").first.click()
             owner = page.get_by_label("Responsável", exact=True)
