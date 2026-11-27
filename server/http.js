@@ -62,7 +62,7 @@ function startApp(store,config) {
         }
         throw problem(404,'Rota não encontrada.');
       }
-      if(req.method!=='GET'||!/^\/(?:index\.html|index\.js|config\.js|storage\.js|demo\.js|styles\/estilo\.css|domain\/(catalogo|programa)\.js|components\/botao\.js)?$/.test(route))throw problem(404,'Página não encontrada.');
+      if(req.method!=='GET'||!/^\/(?:index\.html|index\.js|config\.js|storage\.js|demo\.js|styles\/estilo\.css|domain\/(catalogo|programa)\.js|components\/(botao|cronograma)\.js)?$/.test(route))throw problem(404,'Página não encontrada.');
       const f=path.join(root,route==='/'?'index.html':route.slice(1));
       const type={'.js':'text/javascript','.css':'text/css','.html':'text/html'}[path.extname(f)];
       res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache'});res.end(fs.readFileSync(f));

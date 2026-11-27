@@ -2,8 +2,13 @@
 function exemploAPQP(){
   var d=ProgramaAPQP, stamp='2026-11-01T12:00:00.000Z';
   var p=d.project('00000000000000000000000000000001',{name:'Suporte do sensor de rotação',customer:'Cliente demonstrativo',part:'SUP-042',drawing:'C',lead:'Equipe de industrialização'},stamp);
+  // Datas de planejamento fictícias, usadas apenas no exemplo inicial.
+  var plans={'1.1':['2026-10-05','2026-10-09'],'1.7':['2026-10-09','2026-10-18'],
+    '1.13':['2026-10-15','2026-10-28'],'2.6':['2026-10-18','2026-10-29'],
+    '2.11':['2026-10-20','2026-10-30'],'3.3':['2026-10-25','2026-10-31'],
+    '3.5':['2026-11-01','2026-11-30']};
   function add(code,values,ref,status){
-    d.append(p,{kind:'activity',code:code,owner:'Engenharia',status:status||'concluída',due:'2026-11-30',values:values,ref:ref,note:''},'Equipe de industrialização',stamp);
+    d.append(p,{kind:'activity',code:code,owner:'Engenharia',status:status||'concluída',start:plans[code][0],due:plans[code][1],values:values,ref:ref,note:''},'Equipe de industrialização',stamp);
   }
   d.append(p,{kind:'gate',gate:0,decision:'aprovado',note:'Conceito e recursos revistos pela equipe do programa simulado.',ref:'ATA-DEMO-01 Rev. A'},'Coordenação',stamp);
   add('1.1',['Fixar o sensor sem deslocamento','Reunião técnica com o cliente','Posição do furo conforme desenho SUP-042 C'],'VOC-01 Rev. A');
