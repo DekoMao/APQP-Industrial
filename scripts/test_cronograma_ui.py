@@ -54,9 +54,11 @@ with sync_playwright() as pw:
             expect(page.locator(".trace-card")).to_contain_text("PF-20.1")
             expect(page.locator(".trace-card")).to_contain_text("PC-20.1")
             if os.getenv("APQP_CAPTURAS"):
-                gray = page.add_style_tag(content="html {filter: grayscale(1)}")
+                display = context.new_cdp_session(page)
+                display.send("Emulation.setEmulatedVisionDeficiency", {"type": "achromatopsia"})
                 page.screenshot(path=captures / f"risco-controle-cinza-{storage}-{width}.png")
-                gray.evaluate("el => el.remove()")
+                display.send("Emulation.setEmulatedVisionDeficiency", {"type": "none"})
+                display.detach()
             trace_form = page.locator("form[data-kind=trace]")
             for name in ["operation", "characteristic", "failure", "control"]:
                 trace_form.locator(f"select[name={name}]").select_option(index=1)
