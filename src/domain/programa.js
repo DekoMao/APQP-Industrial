@@ -1,8 +1,8 @@
 /* Mesmo contrato de domínio no navegador e no serviço HTTP. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./catalogo'));
-  else root.ProgramaAPQP = factory(root.CatalogoAPQP);
-}(this, function (catalog) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./catalogo'),require('./planejamento'));
+  else root.ProgramaAPQP = factory(root.CatalogoAPQP,root.PlanejamentoAPQP);
+}(this, function (catalog, planning) {
   'use strict';
   var tasks = {};
   catalog.tasks.forEach(function (t) { tasks[t.code] = t; });
@@ -57,7 +57,7 @@
       else if(e.kind==='activity') {
         rows[e.code]=e;
         for(var g=Number(e.code.split('.')[0]);g<=5;g++) delete gates[g];
-      } else {
+      } else if (e.kind==='gate') {
         gates[e.gate]={entry:e,revision:index+1};
         for(var i=e.gate+1;i<=5;i++) delete gates[i];
       }
@@ -135,11 +135,12 @@
         if(reasons.length) fail(reasons[0]);
       }
       e={kind:'gate',gate:g,decision:v.decision,note:string(v.note,'parecer',1200),ref:string(v.ref,'evidência da revisão',400)};
-    } else fail('Tipo de registro desconhecido.');
+    } else if(planning.extended(v.kind)) e=planning.validate(p,v);
+    else fail('Tipo de registro desconhecido.');
     e.actor=string(actor,'autor',100);
     if(typeof at!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(at)||!Number.isFinite(Date.parse(at))) fail('Data do registro inválida.');
     if(p.events.length>=20000) fail('Limite de revisões deste programa atingido.');
-    e.at=at;p.events.push(e);return e;
+    e.at=at;if(planning.extended(e.kind))p.schema=2;p.events.push(e);return e;
   }
   function checkSize(doc) {
     // Mesmo um caractere BMP de 3 bytes cabe no limite HTTP de 8 MiB.
@@ -147,11 +148,13 @@
     return doc;
   }
   function restore(doc) {
-    if(!doc||doc.schema!==1||!Array.isArray(doc.events)||doc.events.length>20000) fail('Formato de intercâmbio incompatível.');
+    if(!doc||(doc.schema!==1 && doc.schema!==2)||!Array.isArray(doc.events)||doc.events.length>20000) fail('Formato de intercâmbio incompatível.');
     if(typeof doc.created!=='string'||!Number.isFinite(Date.parse(doc.created))) fail('Data de criação inválida.');
     checkSize(doc);
     var p=project(doc.id,doc.meta,doc.created);
-    doc.events.forEach(function(e){append(p,e,e.actor,e.at);});return p;
+    doc.events.forEach(function(e){append(p,e,e.actor,e.at);});
+    if(p.schema!==doc.schema) fail('Versão incompatível com os eventos do projeto.');
+    return p;
   }
-  return {catalog:catalog,tasks:tasks,project:project,append:append,state:state,restore:restore,checkSize:checkSize,dossier:dossier};
+  return {planning:planning,catalog:catalog,tasks:tasks,project:project,append:append,state:state,restore:restore,checkSize:checkSize,dossier:dossier};
 }));

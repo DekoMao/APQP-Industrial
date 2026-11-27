@@ -57,3 +57,15 @@ O modelo web compartilhado corresponde a uma equipe em um único espaço de trab
 ## Incremento v1.1 • revisão por evidências
 
 F11. Apresentar as condições da aprovação antes de salvar o parecer e usar a mesma projeção do domínio na validação. F12. Reconstruir a situação da peça e de cada entrega na sequência de eventos de uma decisão. A impressão deve incluir identificação da peça, revisão, parecer, responsáveis, prazos e referências. O intercâmbio permanece na versão 1. Os critérios executáveis estão em tests/dossie.test.js. O racional e as fontes estão em docs/05-benchmarking.md.
+
+## Incremento v1.3
+
+| Requisito | Critério de aceite |
+|---|---|
+| F13 · Rastreabilidade | Vincular uma linha da PFMEA a uma linha de plano de pré-lançamento ou produção da mesma operação e à característica. Preservar as quatro fichas de origem pelo número de registro. Exibir revisão necessária após alteração de uma das fichas. |
+| F14 · Planejamento aprovado | Fixar as datas originais uma vez por revisão do desenho, com referência e autoria. Comparar datas de início e prazo em dias corridos. Indicar datas acrescentadas ou retiradas. |
+| F15 · Dependências | Registrar inclusão ou remoção de predecessoras. Recusar ciclos e duplicatas. Sinalizar sobreposição de datas e predecessora aberta. |
+| F16 · Uso em reunião | Abrir a ficha pelo dossiê atual, confirmar descarte de edição pendente e voltar ao gate após salvar. Dossiês de decisões anteriores permanecem em leitura. |
+| F17 · Design | Usar a distribuição visual 60–30–10 como orientação para fundo grafite, superfícies secundárias e acento âmbar. Validar contraste da paleta, sublinhado de ações, foco, estados textuais e navegação estreita. |
+
+A relação de precedência orienta a equipe. A aprovação do gate continua usando os critérios do dossiê. A aplicação não recalcula automaticamente o calendário. Os identificadores de linha são informados por quem examina as evidências.
