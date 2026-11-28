@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright, expect
+from ensaio_ciclo import verificar_ciclo
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
@@ -99,6 +100,7 @@ with sync_playwright() as pw:
             page.get_by_role("button",name="Salvar revisão").click()
             expect(page).to_have_url(dossier)
             expect(page.locator(".dossier")).to_contain_text("Qualidade piloto")
+            verificar_ciclo(page)
             print(f"OK {url} {width}px: filtro, três vistas, cópia, gravação, Voltar, recarga")
             context.close()
     browser.close()

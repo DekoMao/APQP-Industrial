@@ -2,8 +2,11 @@
   'use strict';
   var D=ProgramaAPQP,C=D.catalog,db,p,demo=true,view='painel',currentCode='1.1',filterPhase='',filterStatus='',search='',offset=0,listSeq=0;
   var main=document.getElementById('conteudo'),alertBox=document.getElementById('alert');
+  var cyclePages={matrix:'Matriz e impacto',evidence:'Evidências e ações',ppap:'PPAP',safe:'Safe Launch'};
   var pages={painel:'Visão geral',cronograma:'Cronograma',plan:'Controle do cronograma',traces:'Risco e controle',atividades:'Atividades',gates:'Gates',historico:'Histórico',dados:'Portabilidade'};
-  var glyph={painel:'▦',cronograma:'▤',plan:'≡',traces:'◎',atividades:'☷',gates:'◇',historico:'◷',dados:'⇅'};
+  Object.assign(pages,cyclePages);
+  function cycleScreens(limit,readonly){return telasCiclo(D,p,{h:h,field:field,title:title,action:act,actor:formActor,role:readonly?'leitura':db.user.role,demo:readonly?false:demo},limit);}
+  var glyph={matrix:'▦',evidence:'▤',ppap:'◇',safe:'◎',painel:'▦',cronograma:'▤',plan:'≡',traces:'◎',atividades:'☷',gates:'◇',historico:'◷',dados:'⇅'};
   function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
   function msg(s,tone){alertBox.dataset.tone=tone||'info';alertBox.textContent=s||'';if(s)alertBox.focus();}
   function error(e){msg(e.message||String(e),'error');}
@@ -20,7 +23,7 @@
   function nav(){document.getElementById('nav').innerHTML=Object.keys(pages).map(function(k){var on=(view==='edit'?'atividades':view)===k;return '<a href="#'+k+'" class="'+(on?'active':'')+'"'+(on?' aria-current="page"':'')+'><span aria-hidden="true">'+glyph[k]+'</span>'+pages[k]+'</a>';}).join('');
     document.getElementById('crumb').textContent=pages[view]||({new:'Novo projeto',projects:'Projetos',edit:'Registro da atividade',gate:'Revisão de gate',dossier:'Dossiê de gate'})[view]||'Programa';}
   function track(count,total){var out='<div class="track" aria-hidden="true">';for(var i=0;i<total;i++)out+='<i class="'+(i<count?'':'empty')+'"></i>';return out+'</div>';}
-  function typeLabel(e){if(e.kind==='trace')return 'Vínculo PFMEA '+e.failureLine+' · Plano '+e.controlLine;
+  function typeLabel(e){if(D.cycle.has(e.kind))return D.cycle.labels[e.kind]+' · '+(e.key||e.batch||e.note||e.title||('#'+(e.target||e.trace||'')));if(e.kind==='trace')return 'Vínculo PFMEA '+e.failureLine+' · Plano '+e.controlLine;
     if(e.kind==='baseline')return 'Linha de base aprovada';
     if(e.kind==='dependency')return 'Dependência '+(e.enabled?'adicionada':'removida')+' · '+e.before+' / '+e.after;
     if(e.kind==='drawing')return 'Revisão do desenho · '+e.drawing;return e.kind==='gate'?'Gate B-'+e.gate+' · '+e.decision:e.code+' · '+D.tasks[e.code].title;}
@@ -105,14 +108,15 @@
       '<p><strong>Decisão registrada</strong> · '+h(entry?entry.decision:'aguardando revisão')+'</p>'+
       (entry?'<p>'+h(entry.actor)+' · '+h(entry.at)+' · '+h(entry.ref)+'</p><p>'+h(entry.note)+'</p>':'')+
       '<p><strong>Atividades abertas</strong> · '+r.open.length+' de '+r.items.length+'</p>'+
-      r.reasons.map(function(x){return '<p>'+h(x)+'</p>';}).join('')+table+
+      r.reasons.map(function(x){return '<p>'+h(x)+'</p>';}).join('')+table+'<h2>Cobertura na revisão examinada</h2>'+cycleScreens(r.revision).matrix()+
+      '<h2>Ações deste gate</h2>'+cycleScreens(r.revision).actionTable(currentGate)+
       '<p class="footnote">Referência de prazo em UTC: '+h(comparisonDay)+'.</p><div class="actions">'+act('print','Imprimir ou salvar PDF','solid')+'</div></section>';
   }
-  function gateForm(){return title('Gate B-'+currentGate,C.gates[currentGate])+readinessPanel(D.dossier(p,currentGate))+'<form data-kind="gate" class="formpane"><div class="fields">'+select('decision','Decisão',[['retido','Reter'],['aprovado','Aprovar']],'retido')+formActor()+field('ref','Evidência analisada e revisão','',{wide:true,req:true,max:400})+field('note','Parecer e pendências','',{wide:true,area:true,req:true})+'</div>'+controls('Registrar decisão')+'</form>';}
+  function gateForm(){return title('Gate B-'+currentGate,C.gates[currentGate])+readinessPanel(D.dossier(p,currentGate))+'<form data-kind="gate" class="formpane"><div class="fields">'+select('decision','Decisão',[['retido','Reter'],['aprovado','Aprovar']],'retido')+formActor()+field('ref','Evidência analisada e revisão','',{wide:true,req:true,max:400})+field('note','Parecer e pendências','',{wide:true,area:true,req:true})+'</div>'+'<fieldset id="retention"><legend>Ação da retenção</legend><div class="fields">'+cycleScreens().gateFields()+'</div><p>Cadastre o documento em Evidências e ações.</p></fieldset>'+controls('Registrar decisão')+'</form>';}
   function history(){
     function pair(k,v){return v?'<dt>'+h(k)+'</dt><dd>'+h(v)+'</dd>':'';}
     return title(p.meta.name,'Histórico de revisões')+'<section class="panel">'+(p.events.length?p.events.map(function(e,i){
-      return '<details><summary>#'+(i+1)+' · '+h(typeLabel(e))+'</summary><dl>'+pair('Data e autor',e.at+' · '+e.actor)+pair('Situação',e.status||e.decision)+pair('Responsável e prazo',e.owner?e.owner+' · '+e.due:'')+(e.kind==='trace'?Object.keys(D.planning.traceFields).map(function(k){var r=p.events[e[k]-1];return pair(r.code+' · registro #'+e[k],r.ref+' · '+r.values.join(' / '));}).join(''):'')+pair('Evidência',e.ref)+pair('Observação',e.note)+(e.values||[]).map(function(v,j){return pair(D.tasks[e.code].fields[j].label,v);}).join('')+pair('Cálculo registrado',e.result)+'</dl>'+(e.kind==='gate'?act('pastgate','Ver dossiê desta decisão','textbutton',i+1):'')+'</details>';}).reverse().join(''):'<p class="empty">Nenhuma revisão registrada.</p>')+'</section>';
+      return '<details><summary>#'+(i+1)+' · '+h(typeLabel(e))+'</summary><dl>'+pair('Data e autor',e.at+' · '+e.actor)+pair('Situação',e.status||e.decision)+pair('Responsável e prazo',e.owner?e.owner+' · '+e.due:'')+(e.kind==='trace'?Object.keys(D.planning.traceFields).map(function(k){var r=p.events[e[k]-1];return pair(r.code+' · registro #'+e[k],r.ref+' · '+r.values.join(' / '));}).join(''):'')+(D.cycle.has(e.kind)?Object.entries(e).filter(([k])=>!['kind','actor','at','note','items'].includes(k)).map(([k,v])=>pair(({key:'Identificador',target:'Registro vinculado',doc:'Registro documental',criterion:'Critério',disposition:'Decisão sobre PFMEA e plano',lesson:'Lição',tolerance:'Tolerância',operation:'Operação',owner:'Responsável',result:'Resultado',revision:'Revisão',url:'Endereço',containment:'Contenção'})[k]||k,String(v))).join(''):'')+(e.kind==='submit'?pair('Pacote congelado',e.items.map(x=>{const doc=p.events[x.doc-1],r=p.events[x.row-1];return x.key+' · '+x.title+' · '+(doc?doc.key+' '+doc.revision+' · '+r.ref:'N/A · '+x.note);}).join(' | ')):'')+pair('Evidência',e.ref)+pair('Observação',e.note)+(e.values||[]).map(function(v,j){return pair(D.tasks[e.code].fields[j].label,v);}).join('')+pair('Cálculo registrado',e.result)+'</dl>'+(e.kind==='gate'?act('pastgate','Ver dossiê desta decisão','textbutton',i+1):'')+'</details>';}).reverse().join(''):'<p class="empty">Nenhuma revisão registrada.</p>')+'</section>';
   }
   function drawing(){return title(p.meta.name,'Nova revisão do desenho')+'<form class="formpane" data-kind="drawing"><p>Ao registrar uma revisão, as atividades e os gates passam por nova análise. Os registros da revisão anterior ficam disponíveis no histórico.</p><div class="fields">'+field('drawing','Nova revisão','',{req:true,max:40})+formActor()+field('ref','Documento de alteração e revisão','',{wide:true,req:true,max:400})+field('note','Motivo e impacto','',{wide:true,req:true,area:true})+'</div>'+controls('Registrar revisão')+'</form>';}
   function transfer(){return title('Dados do programa','Portabilidade')+'<div class="transfer"><section class="panel"><h2>Exportar projeto</h2><p>O arquivo JSON inclui a identificação, as atividades, as referências de evidência e todas as decisões de gate.</p><div class="actions">'+act('export','Baixar JSON','solid')+'</div></section><form class="panel" data-kind="import"><h2>Restaurar projeto</h2><p>Selecione uma exportação. O identificador deve ser novo neste ambiente.</p><div class="fields"><label class="wide">Arquivo JSON<input type="file" name="file" accept=".json,application/json" required></label></div><button type="submit">Importar projeto</button></form></div>';}
@@ -120,8 +124,10 @@
   function projects(){var seq=++listSeq;db.list(offset).then(function(rows){if(view!=='projects'||seq!==listSeq)return;
     document.getElementById('projects').innerHTML=(rows.map(function(r){return '<button class="rowlink" data-act="open" data-value="'+h(r.id)+'"><span class="rowtitle">'+h(r.name)+'</span><span class="smallcode">'+r.revision+' registros</span></button>';}).join('')||'<p class="empty">Nenhum projeto nesta página.</p>')+'<div class="actions">'+(offset?act('prev','Anterior'):'')+(rows.length===40?act('next','Próxima'):'')+'</div>';}).catch(error);
     return title('Portfólio','Projetos')+'<div class="panel" id="projects">Consultando…</div>';}
-  function display(){nav();var f={traces:function(){return planningScreens().traces();},plan:function(){return planningScreens().plan();},painel:overview,cronograma:schedulePage,atividades:activities,gates:gates,historico:history,dados:transfer,new:create,projects:projects,drawing:drawing,gate:gateForm,edit:edit,dossier:dossierPage};main.innerHTML=(f[view]||overview)();
+  function display(){nav();var f={matrix:()=>cycleScreens().characteristics(),evidence:()=>cycleScreens().evidence(),ppap:()=>cycleScreens().ppap(),safe:()=>cycleScreens().safe(),traces:function(){return planningScreens().traces();},plan:function(){return planningScreens().plan();},painel:overview,cronograma:schedulePage,atividades:activities,gates:gates,historico:history,dados:transfer,new:create,projects:projects,drawing:drawing,gate:gateForm,edit:edit,dossier:dossierPage};main.innerHTML=(f[view]||overview)();
+    main.querySelectorAll('form[data-kind=element]').forEach(syncElement);
     document.querySelectorAll('.planning-form select').forEach(function(el){el.required=true;});
+    if(view==='gate')syncRetention();
     if(view==='edit'){
       syncForm();
       if(demo) Array.prototype.forEach.call(main.querySelectorAll('input,select,textarea'),function(el){el.disabled=true;});
@@ -195,13 +201,16 @@
   function use(pr){sched.term='';sched.phase='';sched.status='';editOrigin='atividades';p=pr;demo=false;try{sessionStorage.setItem('apqp-current',p.id);}catch(ignore){}go('painel');}
   var copying=false;
   function reopen(next){if(demo){go(next);return;}var ticket=++routeTicket;db.load(p.id).then(function(fresh){if(ticket===routeTicket){p=fresh;go(next);}}).catch(error);}
-  function copy(){if(copying)return;copying=true;var ex=exemploAPQP();var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);ex.id=Array.prototype.map.call(bytes,function(n){return ('0'+n.toString(16)).slice(-2);}).join('');var target=view,origin=editOrigin;db.restore(ex).then(function(pr){if(['edit','plan','traces'].indexOf(target)>=0){p=pr;demo=false;editOrigin=origin;try{sessionStorage.setItem('apqp-current',p.id);}catch(ignore){}go(target);}else use(pr);}).catch(error).then(function(){copying=false;});}
+  function copy(){if(copying)return;copying=true;var ex=exemploAPQP();var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);ex.id=Array.prototype.map.call(bytes,function(n){return ('0'+n.toString(16)).slice(-2);}).join('');var target=view,origin=editOrigin;db.restore(ex).then(function(pr){if(['edit','plan','traces'].includes(target)||cyclePages[target]){p=pr;demo=false;editOrigin=origin;try{sessionStorage.setItem('apqp-current',p.id);}catch(ignore){}go(target);}else use(pr);}).catch(error).then(function(){copying=false;});}
   function syncForm(){var f=main.querySelector('form'),na=f.elements.status.value==='não aplicável',complete=f.elements.status.value==='concluída';document.getElementById('technical').disabled=na;
     D.tasks[currentCode].fields.forEach(function(x,i){f.elements['v'+i].required=complete;});f.elements.ref.required=complete;f.elements.note.required=na;
     var vals=D.tasks[currentCode].fields.map(function(x,i){return f.elements['v'+i].value;});var el=document.getElementById('calc');el.textContent='';
     if(na||!vals.every(function(x){return x.trim();}))return;
     try{var tmp=D.project(p.id,p.meta,p.created);var e=D.append(tmp,{kind:'activity',code:currentCode,status:'em andamento',owner:'Prévia',due:'2000-01-01',ref:'',note:'',values:vals},'Prévia',new Date().toISOString());el.textContent=e.result||'';}catch(err){el.textContent=err.message;}
   }
+  function syncElement(f){var applicable=f.elements.applicable.value!=='não';
+    ['doc','code'].forEach(function(n){f.elements[n].disabled=!applicable;});f.elements.note.required=!applicable;}
+  function syncRetention(){var el=main.querySelector('#retention');el.hidden=el.disabled=main.querySelector('[name=decision]').value!=='retido';}
   function readFile(f){return new Promise(function(ok,no){var r=new FileReader();r.onerror=function(){no(Error('Falha na leitura do arquivo.'));};r.onload=function(){try{ok(JSON.parse(r.result));}catch(e){no(Error('Arquivo JSON inválido.'));}};r.readAsText(f);});}
   document.addEventListener('click',function(e){
     var link=e.target.closest('a[href^="#"]');
@@ -223,19 +232,19 @@
     }else if(k==='phase'||k==='activities'){filterPhase=k==='phase'?v:'';filterStatus='';search='';go('atividades');}else if(k==='edit'){editOrigin='atividades';currentCode=v;reopen('edit');}else if(k==='gate'){currentGate=Number(v);reopen('gate');}else if(k==='open')db.load(v).then(use).catch(error);else if(k==='next'||k==='prev'){offset+=k==='next'?40:-40;display();}
   });
   main.addEventListener('input',function(e){if(e.target.id==='sched-search'){sched.term=e.target.value;document.getElementById('sched-body').innerHTML=scheduleBody();}else if(e.target.id==='search'){search=e.target.value;document.getElementById('tasklist').innerHTML=tasklist();}else if(view==='edit')syncForm();});
-  main.addEventListener('change',function(e){if(e.target.id==='sched-phase'||e.target.id==='sched-status'){sched.phase=document.getElementById('sched-phase').value;sched.status=document.getElementById('sched-status').value;document.getElementById('sched-body').innerHTML=scheduleBody();}else if(e.target.id==='phasefilter'||e.target.id==='statusfilter'){filterPhase=document.getElementById('phasefilter').value;filterStatus=document.getElementById('statusfilter').value;document.getElementById('tasklist').innerHTML=tasklist();}else if(view==='edit')syncForm();});
+  main.addEventListener('change',function(e){if(e.target.name==='applicable')syncElement(e.target.form);else if(view==='gate'&&e.target.name==='decision')syncRetention();else if(e.target.id==='sched-phase'||e.target.id==='sched-status'){sched.phase=document.getElementById('sched-phase').value;sched.status=document.getElementById('sched-status').value;document.getElementById('sched-body').innerHTML=scheduleBody();}else if(e.target.id==='phasefilter'||e.target.id==='statusfilter'){filterPhase=document.getElementById('phasefilter').value;filterStatus=document.getElementById('statusfilter').value;document.getElementById('tasklist').innerHTML=tasklist();}else if(view==='edit')syncForm();});
   main.addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target,k=f.getAttribute('data-kind'),btn=f.querySelector('button[type=submit]');if(!btn||btn.disabled)return;
     var idle=btn.textContent;BotaoAPQP.lock(btn,true,idle);msg('');function v(n){return f.elements[n]?f.elements[n].value:'';}
     Promise.resolve().then(function(){
       if(k==='new')return db.create({name:v('name'),customer:v('customer'),part:v('part'),drawing:v('drawing'),lead:v('lead')}).then(use);
       if(k==='import'){var file=f.elements.file.files[0];if(file.size>8*1024*1024)throw Error('Limite de importação: 8 MiB.');return readFile(file).then(db.restore).then(use);}
       if(demo)throw Error('Crie uma cópia editável para registrar alterações.');
-      var event=k==='dependency'?{kind:k,before:v('before'),after:v('after'),enabled:v('change')==='add'}:
+      var event=D.cycle.has(k)?Object.assign(Object.fromEntries(new FormData(f)),{kind:k}):k==='dependency'?{kind:k,before:v('before'),after:v('after'),enabled:v('change')==='add'}:
         k==='baseline'?{kind:k,ref:v('ref')}:
         k==='trace'?{kind:k,operation:Number(v('operation')),characteristic:Number(v('characteristic')),failure:Number(v('failure')),
           control:Number(v('control')),failureLine:v('failureLine'),controlLine:v('controlLine')}:
-        k==='drawing'?{kind:'drawing',drawing:v('drawing'),ref:v('ref'),note:v('note')}:k==='gate'?{kind:'gate',gate:currentGate,decision:v('decision'),ref:v('ref'),note:v('note')}:{kind:'activity',code:currentCode,start:v('start'),status:v('status'),owner:v('owner'),due:v('due'),ref:v('ref'),note:v('note'),values:D.tasks[currentCode].fields.map(function(x,i){return v('v'+i);})};
-      return db.append(p,event,v('actor')||db.user.name).then(function(saved){p=saved;go(k==='drawing'?'painel':k==='gate'?'gates':k==='trace'?'traces':k==='baseline'||k==='dependency'?'plan':backFromEdit());msg('Revisão registrada.','success');});
+        k==='drawing'?{kind:'drawing',drawing:v('drawing'),ref:v('ref'),note:v('note')}:k==='gate'?{kind:'gate',workflow:3,gate:currentGate,decision:v('decision'),ref:v('ref'),note:v('note'),doc:v('doc'),owner:v('owner'),due:v('due'),criterion:v('criterion'),efficacy:v('efficacy')}:{kind:'activity',code:currentCode,start:v('start'),status:v('status'),owner:v('owner'),due:v('due'),ref:v('ref'),note:v('note'),values:D.tasks[currentCode].fields.map(function(x,i){return v('v'+i);})};
+      return db.append(p,event,v('actor')||db.user.name).then(function(saved){p=saved;go(D.cycle.has(k)?view:k==='drawing'?'painel':k==='gate'?'gates':k==='trace'?'traces':k==='baseline'||k==='dependency'?'plan':backFromEdit());msg('Revisão registrada.','success');});
     }).catch(error).then(function(){BotaoAPQP.lock(btn,false,idle);});
   });
   window.addEventListener('popstate',function(ev){

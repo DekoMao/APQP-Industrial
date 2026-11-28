@@ -57,12 +57,12 @@ function startApp(store,config) {
         if(match&&req.method==='GET'&&!match[2])return json(200,await store.load(match[1]));
         if(match&&req.method==='POST'&&match[2]) {
           const v=await body(req);if(!v||!v.event||!Number.isSafeInteger(v.revision))throw problem(400,'Informe evento e revisão.');
-          if(['gate','baseline'].includes(v.event.kind)&&user.role!=='aprovação') throw problem(403,'Decisão requer perfil de aprovação.');
+          if(['gate','baseline',...D.cycle.privileged].includes(v.event.kind)&&user.role!=='aprovação') throw problem(403,'Decisão requer perfil de aprovação.');
           return json(200,await store.append(match[1],v.revision,v.event,auth.length?user.name:v.actor||'Local'));
         }
         throw problem(404,'Rota não encontrada.');
       }
-      if(req.method!=='GET'||!/^\/(?:index\.html|index\.js|config\.js|storage\.js|demo\.js|styles\/estilo\.css|domain\/(catalogo|programa|planejamento)\.js|components\/(botao|cronograma|planejamento)\.js)?$/.test(route))throw problem(404,'Página não encontrada.');
+      if(req.method!=='GET'||!/^\/(?:index\.html|index\.js|config\.js|storage\.js|demo\.js|styles\/estilo\.css|domain\/(catalogo|programa|planejamento|ciclo)\.js|components\/(botao|cronograma|planejamento|ciclo)\.js)?$/.test(route))throw problem(404,'Página não encontrada.');
       const f=path.join(root,route==='/'?'index.html':route.slice(1));
       const type={'.js':'text/javascript','.css':'text/css','.html':'text/html'}[path.extname(f)];
       res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache'});res.end(fs.readFileSync(f));

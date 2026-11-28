@@ -38,3 +38,8 @@ A primeira gravação de um dos eventos abaixo muda o campo schema para 2. O lei
 | baseline | ref | Referência da aprovação. O conjunto de datas é reconstruído até esse evento. No servidor compartilhado, exige perfil de aprovação. |
 
 Uma revisão de desenho inicia um novo conjunto de vínculos, dependências e planejamento. As decisões anteriores continuam consultáveis no Histórico.
+
+## Intercâmbio 3 · Ciclo industrial
+
+A API utiliza a mesma rota de eventos, a revisão esperada e as transações já existentes. Os eventos de característica, impacto e medição do piloto referenciam a peça pelo projeto. O registro de retenção da interface inclui workflow 3, documento, responsável, prazo, critério e exigência de eficácia. O parecer do cliente, a verificação de eficácia, o congelamento do pacote e a saída do Safe Launch exigem perfil de aprovação no servidor. Os documentos têm ID, revisão, título e URL HTTPS de origem.
+As submissões congelam a configuração aplicável e os números de registro documental e de atividade; o importador reconstrói os pacotes por reprodução. Uma mudança de desenho inicia uma nova projeção. O histórico conserva os documentos, os pacotes e as decisões anteriores. Use um leitor 1.7 ou superior para arquivos de esquema 3.

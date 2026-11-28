@@ -59,3 +59,16 @@ Em **Risco e controle**, siga a operação OP-20 da peça de demonstração. A l
 Em **Controle do cronograma**, consulte a data original e a atual de cada entrega. No exemplo, o prazo da atividade 3.6 passou de 2 para 4 de dezembro. A tela também identifica predecessoras abertas e sobreposições. No dossiê atual, selecione uma entrega em aberto para editar e retornar ao mesmo gate.
 
 A versão web usa armazenamento individual no navegador. Para gravar, crie uma cópia do exemplo ou um projeto. O modo servidor mantém os perfis de leitura, engenharia e aprovação. A linha de base é única por revisão de desenho. [Contrato de dados](docs/04-api.md)
+
+## Versão 1.7 · Da característica ao retorno de produção
+
+| Evolução | Onde usar | Resultado |
+|---|---|---|
+| 1.4 | Matriz e impacto | Cobertura por peça/desenho, valores anterior e atual, referências da PFMEA e do controle, dono e medição da identificação no piloto. |
+| 1.5 | Evidências e ações e Gates | Referencie uma URL HTTPS controlada por revisão. Reter gera uma ação; outras pendências podem ser acrescentadas. Registrar execução e, quando exigida, verificar eficácia antes de aprovar o gate. |
+| 1.6 | PPAP | Configure os elementos para a peça e o cliente. Congele os registros de origem, registre a devolução, atualize a evidência e compare a ressubmissão linha a linha. |
+| 1.7 | Safe Launch | Escolha um vínculo vigente, defina controle reforçado e condição de saída. Desvios requerem contenção e decisão sobre PFMEA e plano. Registre os lotes conformes e a lição no encerramento. |
+
+Na demonstração SUP-042, consulte CE-01 para observar a mudança de tolerância e CE-02 para observar a lacuna de cobertura. Para experimentar gravação, crie uma cópia. O cronômetro do piloto começa com **Iniciar medição da identificação** e termina quando a pessoa confirma a lista de documentos afetados. O indicador do gate conta características cadastradas sem controle vigente no instante da decisão. Dados simulados servem para validar o fluxo; o ganho de tempo requer observação em uso real.
+
+O esquema JSON 3 é ativado ao usar os novos registros. O leitor aceita os esquemas 1 e 2. Documentos permanecem no repositório documental de origem: registre links de versões imutáveis e use as permissões de acesso da organização. O módulo PPAP registra o parecer recebido do cliente; a submissão ao portal do cliente segue o processo acordado.
