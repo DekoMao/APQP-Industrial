@@ -1,8 +1,8 @@
 /* Mesmo contrato de domínio no navegador e no serviço HTTP. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./catalogo'),require('./planejamento'));
-  else root.ProgramaAPQP = factory(root.CatalogoAPQP,root.PlanejamentoAPQP);
-}(this, function (catalog, planning) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./catalogo'),require('./planejamento'),require('./ciclo'));
+  else root.ProgramaAPQP = factory(root.CatalogoAPQP,root.PlanejamentoAPQP,root.CicloAPQP);
+}(this, function (catalog, planning, cycle) {
   'use strict';
   var tasks = {};
   catalog.tasks.forEach(function (t) { tasks[t.code] = t; });
@@ -119,7 +119,7 @@
     report.decision = snapshot.gates[gate] || null;
     return report;
   }
-  function append(p,v,actor,at) {
+  function append(p,v,actor,at,replaying) {
     if (!v || typeof v!=='object') fail('Registro inválido.');
     var e;
     if(v.kind==='activity') e=activity(v);
@@ -135,12 +135,16 @@
         if(reasons.length) fail(reasons[0]);
       }
       e={kind:'gate',gate:g,decision:v.decision,note:string(v.note,'parecer',1200),ref:string(v.ref,'evidência da revisão',400)};
-    } else if(planning.extended(v.kind)) e=planning.validate(p,v);
+      if(v.workflow===3 || (!replaying && (p.schema===3 || v.doc!==undefined))){
+        Object.assign(e,cycle.gate(p,v),{workflow:3});
+      }
+    } else if(cycle.has(v.kind)) e=cycle.validate(p,v);
+    else if(planning.extended(v.kind)) e=planning.validate(p,v);
     else fail('Tipo de registro desconhecido.');
     e.actor=string(actor,'autor',100);
     if(typeof at!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(at)||!Number.isFinite(Date.parse(at))) fail('Data do registro inválida.');
     if(p.events.length>=20000) fail('Limite de revisões deste programa atingido.');
-    e.at=at;if(planning.extended(e.kind))p.schema=2;p.events.push(e);return e;
+    e.at=at;if(cycle.has(e.kind)||e.workflow===3)p.schema=3;else if(planning.extended(e.kind))p.schema=Math.max(p.schema,2);p.events.push(e);return e;
   }
   function checkSize(doc) {
     // Mesmo um caractere BMP de 3 bytes cabe no limite HTTP de 8 MiB.
@@ -148,13 +152,13 @@
     return doc;
   }
   function restore(doc) {
-    if(!doc||(doc.schema!==1 && doc.schema!==2)||!Array.isArray(doc.events)||doc.events.length>20000) fail('Formato de intercâmbio incompatível.');
+    if(!doc||(doc.schema!==1 && doc.schema!==2 && doc.schema!==3)||!Array.isArray(doc.events)||doc.events.length>20000) fail('Formato de intercâmbio incompatível.');
     if(typeof doc.created!=='string'||!Number.isFinite(Date.parse(doc.created))) fail('Data de criação inválida.');
     checkSize(doc);
     var p=project(doc.id,doc.meta,doc.created);
-    doc.events.forEach(function(e){append(p,e,e.actor,e.at);});
+    doc.events.forEach(function(e){append(p,e,e.actor,e.at,true);});
     if(p.schema!==doc.schema) fail('Versão incompatível com os eventos do projeto.');
     return p;
   }
-  return {planning:planning,catalog:catalog,tasks:tasks,project:project,append:append,state:state,restore:restore,checkSize:checkSize,dossier:dossier};
+  return {cycle:cycle,planning:planning,catalog:catalog,tasks:tasks,project:project,append:append,state:state,restore:restore,checkSize:checkSize,dossier:dossier};
 }));

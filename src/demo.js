@@ -30,5 +30,7 @@ function exemploAPQP(){
     var change=Object.assign({},p.events[latest['3.6']-1],{due:'2026-12-04',ref:'PC-PL-02 Rev. B'});
     d.append(p,change,'Qualidade','2026-11-04T12:00:00.000Z');
   }
+  d.append(p,{kind:'character',key:'CE-02',operation:'OP-20',tolerance:'Diâmetro 6,00 ±0,05 mm',owner:'Engenharia'},'Engenharia',stamp);
+  d.append(p,{kind:'character',key:'CE-01',operation:'OP-20',tolerance:'Posição de 0,15 mm',owner:'Qualidade'},'Engenharia','2026-11-05T12:00:00.000Z');
   return p;
 }
