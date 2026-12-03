@@ -68,7 +68,7 @@
     if (v.kind==='trace') return trace(p,v,s);
     if (v.kind!=='baseline') throw Error('Evento de planejamento inválido.');
     if (s.baseline) throw Error('A linha de base original desta revisão já foi aprovada.');
-    if (!Object.keys(s.latest).length) throw Error('Planeje ao menos um prazo antes de aprovar a linha de base.');
+    if (!Object.keys(s.latest).some(function(code){return p.events[s.latest[code]-1].due;})) throw Error('Planeje ao menos um prazo antes de aprovar a linha de base.');
     return {kind:'baseline',ref:required(v.ref,'a referência da aprovação')};
   }
   function delta(original,current) {
