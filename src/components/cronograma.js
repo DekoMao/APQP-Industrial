@@ -17,9 +17,9 @@
     var snapshot=model.state(project);
     return model.catalog.tasks.map(function(t) {
       var r=snapshot.rows[t.code] || {};
-      return {code:t.code, title:t.title, phase:Number(t.code.split('.')[0]), owner:r.owner||'',
+      return {code:t.code, title:r.label||t.title, phase:Number(t.code.split('.')[0]), owner:r.owner||'',
         start:r.start||'', due:r.due||'', status:r.status||'pendente',
-        late:r.status==='em andamento' && r.due<today};
+        late:!!r.due && r.status==='em andamento' && r.due<today};
     });
   }
   function scale(rows) {

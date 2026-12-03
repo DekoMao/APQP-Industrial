@@ -66,14 +66,24 @@
   }
   function activity(v) {
     var t=tasks[v.code]; if(!t || typeof v.code!=='string' || !Object.prototype.hasOwnProperty.call(tasks,v.code)) fail('Atividade desconhecida.');
-    if(['em andamento','concluída','não aplicável'].indexOf(v.status)<0) fail('Situação inválida.');
-    var e={kind:'activity',code:t.code,status:v.status,owner:string(v.owner,'responsável',100),due:isoDate(v.due),
+    if(['pendente','em andamento','concluída','não aplicável'].indexOf(v.status)<0) fail('Situação inválida.');
+    var generic=v.track==='projeto';
+    if(v.track!==undefined&&!generic) fail('Tipo de entrega inválido.');
+    var e={kind:'activity',code:t.code,status:v.status,owner:string(v.owner,'responsável',100),due:!v.due&&(generic||['pendente','em andamento'].includes(v.status))?'':isoDate(v.due),
       note:typeof v.note==='string'?v.note.trim():'',ref:typeof v.ref==='string'?v.ref.trim():'',values:[]};
+    if(v.label||generic) e.label=string(v.label,'entrega',120);
     if (v.start !== undefined && v.start !== '') {
       e.start = isoDate(v.start);
-      if (e.start > e.due) fail('O início planejado deve ser anterior ou igual ao prazo.');
+      if (e.due && e.start > e.due) fail('O início planejado deve ser anterior ou igual ao prazo.');
     }
     if(e.note.length>1200 || e.ref.length>400) fail('Referência ou observação muito longa.');
+    if(generic){
+      e.track='projeto';e.objective=typeof v.objective==='string'?v.objective.trim():'';e.criterion=typeof v.criterion==='string'?v.criterion.trim():'';
+      if(e.objective.length>1000||e.criterion.length>1000) fail('Ação ou critério muito longo.');
+      if(e.status==='concluída'){string(e.objective,'ação ou resultado');string(e.criterion,'critério de aceite');string(e.ref,'evidência e revisão',400);}
+      if(e.status==='não aplicável') string(e.note,'justificativa');
+      return e;
+    }
     if(e.status==='não aplicável') {string(e.note,'justificativa');return e;}
     if(!Array.isArray(v.values)||v.values.length!==t.fields.length) fail('Estrutura de campos incompatível.');
     e.values=t.fields.map(function(f,i){
@@ -94,7 +104,7 @@
       return Number(task.code.split('.')[0]) === gate;
     }).map(function (task) {
       var record = snapshot.rows[task.code];
-      return {code:task.code, title:task.title, status:record ? record.status : 'pendente',
+      return {code:task.code, title:record&&record.label||task.title, status:record ? record.status : 'pendente',
         owner:record ? record.owner : '', due:record ? record.due : '',
         evidence:record ? record.ref : '', note:record ? record.note : ''};
     });
@@ -144,7 +154,7 @@
     e.actor=string(actor,'autor',100);
     if(typeof at!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(at)||!Number.isFinite(Date.parse(at))) fail('Data do registro inválida.');
     if(p.events.length>=20000) fail('Limite de revisões deste programa atingido.');
-    e.at=at;if(cycle.has(e.kind)||e.workflow===3)p.schema=3;else if(planning.extended(e.kind))p.schema=Math.max(p.schema,2);p.events.push(e);return e;
+    e.at=at;if(cycle.has(e.kind)||e.workflow===3)p.schema=Math.max(p.schema,3);else if(planning.extended(e.kind))p.schema=Math.max(p.schema,2);if(e.kind==='activity'&&(e.status==='pendente'||!e.due||e.label))p.schema=4;p.events.push(e);return e;
   }
   function checkSize(doc) {
     // Mesmo um caractere BMP de 3 bytes cabe no limite HTTP de 8 MiB.
@@ -152,7 +162,7 @@
     return doc;
   }
   function restore(doc) {
-    if(!doc||(doc.schema!==1 && doc.schema!==2 && doc.schema!==3)||!Array.isArray(doc.events)||doc.events.length>20000) fail('Formato de intercâmbio incompatível.');
+    if(!doc||(doc.schema!==1 && doc.schema!==2 && doc.schema!==3 && doc.schema!==4)||!Array.isArray(doc.events)||doc.events.length>20000) fail('Formato de intercâmbio incompatível.');
     if(typeof doc.created!=='string'||!Number.isFinite(Date.parse(doc.created))) fail('Data de criação inválida.');
     checkSize(doc);
     var p=project(doc.id,doc.meta,doc.created);
