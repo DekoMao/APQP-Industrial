@@ -49,7 +49,7 @@ async function openStore(options) {
     const rows=await db.sql('SELECT p.meta,p.created,e.body FROM projects p LEFT JOIN events e ON e.project=p.id WHERE p.id=? ORDER BY e.seq',[id]);
     if(!rows.length) throw Object.assign(new Error('Projeto não encontrado.'),{status:404});
     const events=rows.filter(r=>r.body).map(r=>JSON.parse(r.body));
-    return {schema:events.some(e=>D.cycle.has(e.kind)||e.workflow===3)?3:events.some(e=>D.planning.extended(e.kind))?2:1,id,meta:JSON.parse(rows[0].meta),created:rows[0].created,events};
+    return {schema:events.some(e=>e.kind==='activity'&&(e.status==='pendente'||!e.due||e.label||e.track==='projeto'))?4:events.some(e=>D.cycle.has(e.kind)||e.workflow===3)?3:events.some(e=>D.planning.extended(e.kind))?2:1,id,meta:JSON.parse(rows[0].meta),created:rows[0].created,events};
   }
   function addEvent(id,seq,e){return {q:'INSERT INTO events(project,seq,body) VALUES (?,?,?)',a:[id,seq,JSON.stringify(e)]};}
   return {close:db.close,load,
