@@ -5,6 +5,7 @@
     var s=D.planning.project(p.events), esc=ui.esc, task=D.tasks;
     function event(rev){return p.events[rev-1];}
     function record(code){return event(s.latest[code])||{};}
+    function name(code){return record(code).label||task[code].title;}
     function heading(name){return ui.title(p.meta.part+' · Desenho '+D.state(p).drawing,name);}
     function pad(content){return '<section class="panel workpanel">'+content+'</section>';}
     function form(kind,body,label,approve){
@@ -51,18 +52,18 @@
       var base=s.baseline,rows=Object.keys(task).filter(function(code){return base.revisions[code]||s.latest[code];}).map(function(code){
         var old=event(base.revisions[code])||{},now=record(code);
         function compare(label,a,b){return '<td data-label="'+label+'">'+esc(a||'—')+' / '+esc(b||'—')+'<small>'+dates(a,b)+'</small></td>';}
-        return '<tr><th scope="row">'+esc(code+' · '+task[code].title)+'</th>'+compare('Início',old.start,now.start)+compare('Prazo',old.due,now.due)+'</tr>';
+        return '<tr><th scope="row">'+esc(code+' · '+name(code))+'</th>'+compare('Início',old.start,now.start)+compare('Prazo',old.due,now.due)+'</tr>';
       }).join('');
       return '<p>Aprovada por <strong>'+esc(base.event.actor)+'</strong> · '+esc(base.event.at.slice(0,10))+' · '+esc(base.event.ref)+'</p>'+
         '<div class="tablewrap"><table class="gateitems comparison"><caption>Datas originais / atuais · desvio em dias corridos</caption><thead><tr><th>Atividade</th><th>Início</th><th>Prazo</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
     }
     function dependencies(){
-      var opts=[['','Selecione a atividade']].concat(Object.keys(task).map(function(code){return [code,code+' · '+task[code].title];}));
+      var opts=[['','Selecione a atividade']].concat(Object.keys(task).map(function(code){return [code,code+' · '+name(code)];}));
       var list=Object.keys(s.edges).map(function(k){
         var l=s.edges[k], a=record(l.before),b=record(l.after);
         var status=['concluída','não aplicável'].indexOf(a.status)>=0?'Predecessora encerrada':'Aguardando predecessora';
         var timing=a.due&&b.start&&a.due>b.start?' · Sobreposição de datas':'';
-        return '<li><strong>'+esc(l.before+' · '+task[l.before].title)+'</strong> precede <strong>'+esc(l.after+' · '+task[l.after].title)+'</strong><small>'+status+timing+'</small></li>';
+        return '<li><strong>'+esc(l.before+' · '+name(l.before))+'</strong> precede <strong>'+esc(l.after+' · '+name(l.after))+'</strong><small>'+status+timing+'</small></li>';
       }).join('');
       return (list?'<ul class="dependencies">'+list+'</ul>':'<p>Nenhuma dependência registrada para esta revisão.</p>')+
         form('dependency',ui.select('before','Predecessora',opts,'')+ui.select('after','Sucessora',opts,'')+
